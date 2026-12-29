@@ -5,3 +5,17 @@ node_modules/
 !.env.example
 commands.txt
 dist/
+
+# Next.js
+.next/
+out/
+next-env.d.ts
+
+# Vercel
+.vercel/
+
+# Tests
+coverage/
+
+# TypeScript
+*.tsbuildinfo

@@ -1,0 +1,7 @@
+packages:
+  - "apps/*"
+  - "packages/*"
+
+# esbuild runs without its install script; the script only speeds up startup.
+allowBuilds:
+  esbuild: false
