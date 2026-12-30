@@ -1,4 +1,9 @@
-import type { WidgetAnimation, WidgetPosition } from "./domain";
+import {
+  DEFAULT_WIDGET_CONFIG,
+  type WidgetAnimation,
+  type WidgetConfig,
+  type WidgetPosition,
+} from "./domain";
 
 export const PLANS = ["free", "pro"] as const;
 export type Plan = (typeof PLANS)[number];
@@ -11,7 +16,7 @@ export interface PlanLimits {
   readonly messagesPerMonth: number;
   /** Per project. Files and pasted texts count toward the same limit. */
   readonly knowledgeSources: number;
-  /** `false` means the value from `DEFAULT_WIDGET_CONFIG` always applies. */
+  /** What the owner may change. `applyPlanToConfig` gives the config that applies. */
   readonly customize: {
     readonly buttonColor: boolean;
     readonly positions: readonly WidgetPosition[];
@@ -51,3 +56,16 @@ export const PLAN_LIMITS: Readonly<Record<Plan, PlanLimits>> = {
     },
   },
 };
+
+/**
+ * The config a widget really uses. Free gets the defaults and always shows the
+ * badge, whatever is stored. Pro gets the stored config.
+ */
+export function applyPlanToConfig(
+  plan: Plan,
+  stored: Readonly<WidgetConfig>,
+): WidgetConfig {
+  return plan === "pro"
+    ? { ...stored }
+    : { ...DEFAULT_WIDGET_CONFIG, showBadge: true };
+}

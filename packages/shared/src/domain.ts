@@ -19,14 +19,21 @@ export interface WidgetConfig {
   showBadge: boolean;
 }
 
-/** The `widget_configs` column defaults must match these values. */
+/**
+ * The stored config of a new project. The `widget_configs` column defaults must
+ * match these values.
+ *
+ * The badge is stored as hidden, but Free always shows it, whatever is stored.
+ * Pro uses the stored value: hidden until the owner switches it on, so the badge
+ * disappears on upgrade. `applyPlanToConfig` applies this rule.
+ */
 export const DEFAULT_WIDGET_CONFIG: Readonly<WidgetConfig> = {
   buttonColor: "#000000",
   position: "bottom-right",
   label: "Chat with us",
   animation: "fade",
   headerText: "Chat with us",
-  showBadge: true,
+  showBadge: false,
 };
 
 /** Every `...At` field and `periodStart` is an ISO 8601 string. */

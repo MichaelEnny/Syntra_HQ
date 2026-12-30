@@ -8,6 +8,7 @@ import {
   MAX_MESSAGE_CHARS,
   PLAN_LIMITS,
   PRO_PRICE_USD_PER_MONTH,
+  applyPlanToConfig,
   widgetConfigSchema,
 } from "./index";
 
@@ -53,14 +54,14 @@ test("fixed limits and price", () => {
   expect(CHAT_RATE_LIMIT_PER_MINUTE).toBe(20);
 });
 
-test("the default widget config is valid and allowed on Free", () => {
+test("the default widget config is valid and fits the Free limits", () => {
   expect(DEFAULT_WIDGET_CONFIG).toEqual({
     buttonColor: "#000000",
     position: "bottom-right",
     label: "Chat with us",
     animation: "fade",
     headerText: "Chat with us",
-    showBadge: true,
+    showBadge: false,
   });
   expect(widgetConfigSchema.parse(DEFAULT_WIDGET_CONFIG)).toEqual(DEFAULT_WIDGET_CONFIG);
   const { positions, animations } = PLAN_LIMITS.free.customize;
@@ -80,4 +81,26 @@ test("each error code has its HTTP status", () => {
     quota_reached: 429,
     internal_error: 500,
   });
+});
+
+const customized = {
+  buttonColor: "#ff0000",
+  position: "top-left",
+  label: "Ask us",
+  animation: "scale",
+  headerText: "Help",
+  showBadge: false,
+} as const;
+
+test("Free gets the defaults with the badge shown, whatever is stored", () => {
+  const expected = { ...DEFAULT_WIDGET_CONFIG, showBadge: true };
+  expect(applyPlanToConfig("free", customized)).toEqual(expected);
+  expect(applyPlanToConfig("free", { ...customized, showBadge: true })).toEqual(expected);
+  expect(applyPlanToConfig("free", DEFAULT_WIDGET_CONFIG)).toEqual(expected);
+});
+
+test("Pro gets the stored config, with the badge hidden until switched on", () => {
+  expect(applyPlanToConfig("pro", customized)).toEqual(customized);
+  expect(applyPlanToConfig("pro", DEFAULT_WIDGET_CONFIG).showBadge).toBe(false);
+  expect(applyPlanToConfig("pro", { ...customized, showBadge: true }).showBadge).toBe(true);
 });

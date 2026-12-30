@@ -7,7 +7,7 @@ import { idSchema, publicKeySchema, requiredText } from "./common";
 export const getWidgetConfigQuerySchema = z.object({ key: publicKeySchema });
 export type GetWidgetConfigQuery = z.infer<typeof getWidgetConfigQuerySchema>;
 export interface GetWidgetConfigResponse {
-  /** Plan already applied: Free gets the defaults. */
+  /** The result of `applyPlanToConfig`. */
   config: WidgetConfig;
 }
 
