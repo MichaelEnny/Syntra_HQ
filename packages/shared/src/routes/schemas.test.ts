@@ -80,6 +80,7 @@ const cases: Record<string, { schema: z.ZodType; valid: unknown[]; invalid: unkn
       { fileName: "guide.pdf", sizeBytes: max },
       { fileName: "README.MD", sizeBytes: 1 },
       { fileName: "v1.2 notes.txt", sizeBytes: 1 },
+      { fileName: "guide..pdf", sizeBytes: 1 },
     ],
     invalid: [
       { fileName: "guide.pdf", sizeBytes: max + 1 },
@@ -88,6 +89,8 @@ const cases: Record<string, { schema: z.ZodType; valid: unknown[]; invalid: unkn
       { fileName: "guide.pdf.exe", sizeBytes: 1 },
       { fileName: "pdf", sizeBytes: 1 },
       { fileName: ".pdf", sizeBytes: 1 },
+      { fileName: "..pdf", sizeBytes: 1 },
+      { fileName: "guide.", sizeBytes: 1 },
       { fileName: `${x(197)}.pdf`, sizeBytes: 1 },
     ],
   },

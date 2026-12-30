@@ -18,8 +18,11 @@ import {
 
 /** The file type from the extension, or null if we don't accept it. */
 export function getKnowledgeFileType(fileName: string): KnowledgeFileType | null {
-  const match = /[^.]\.([^.]+)$/.exec(fileName.trim());
-  const extension = match?.[1]?.toLowerCase();
+  const name = fileName.trim();
+  const lastDot = name.lastIndexOf(".");
+  // A name like ".pdf" has an extension but no actual name.
+  if (!/[^.]/.test(name.slice(0, Math.max(lastDot, 0)))) return null;
+  const extension = name.slice(lastDot + 1).toLowerCase();
   return KNOWLEDGE_FILE_TYPES.find((type) => type === extension) ?? null;
 }
 
