@@ -51,3 +51,19 @@ describe.each(["light", "dark"] as const)("%s theme contrast on glass", (theme) 
     }
   });
 });
+
+describe("system theme", () => {
+  const systemDark = css.split('@media (prefers-color-scheme: dark) {')[1]?.split('[data-theme="system"] {')[1]?.split("}")[0];
+  const declarations = (block: string | undefined) =>
+    (block ?? "").split(";").map((d) => d.trim()).filter(Boolean).sort();
+
+  test("uses the light tokens by default", () => {
+    expect(css).toMatch(/:root,\s*\[data-theme="system"\],\s*\[data-theme="light"\] \{/);
+  });
+
+  test("uses exactly the dark tokens when the OS prefers dark", () => {
+    const dark = css.split('[data-theme="dark"] {')[1]?.split("}")[0];
+    expect(declarations(systemDark)).toEqual(declarations(dark));
+    expect(declarations(systemDark).length).toBeGreaterThan(5);
+  });
+});
