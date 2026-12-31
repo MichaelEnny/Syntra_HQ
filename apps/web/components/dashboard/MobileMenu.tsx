@@ -2,8 +2,9 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import { NavLinks } from "./NavLinks";
+import { ThemeSwitch } from "./ThemeSwitch";
 
-/** The navigation on small screens: a button that opens a panel. Escape closes it. */
+/** The navigation and theme switch on small screens: a button that opens a panel. Escape closes it. */
 export function MobileMenu() {
   const [open, setOpen] = useState(false);
   const panelId = useId();
@@ -51,6 +52,7 @@ export function MobileMenu() {
         <nav aria-label="Main">
           <NavLinks onNavigate={() => setOpen(false)} className="flex-col" />
         </nav>
+        <ThemeSwitch className="mt-3" />
       </div>
     </div>
   );
