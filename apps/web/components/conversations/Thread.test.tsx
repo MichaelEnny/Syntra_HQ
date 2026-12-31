@@ -31,4 +31,10 @@ describe("Thread", () => {
   test("no messages", () => {
     expect(renderToStaticMarkup(<Thread messages={[]} />)).toContain("This conversation has no messages.");
   });
+
+  test("every message body, visitor and bot, is inside a data-ph-mask element (PostHog replay masks it)", () => {
+    const html = renderToStaticMarkup(<Thread messages={[message("visitor", "Secret question", 1), message("bot", "Secret answer", 2)]} />);
+    const masked = [...html.matchAll(/<p data-ph-mask=""[^>]*>([^<]*)<\/p>/g)].map((m) => m[1]);
+    expect(masked).toEqual(["Secret question", "Secret answer"]);
+  });
 });

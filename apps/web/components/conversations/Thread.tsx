@@ -14,7 +14,9 @@ export function Thread({ messages }: { messages: Message[] }) {
             <span className="text-xs font-medium text-muted">
               {visitor ? "Visitor" : "Bot"} · <LocalTime iso={m.createdAt} />
             </span>
+            {/* data-ph-mask: PostHog session replay masks visitor and bot text inside it. */}
             <p
+              data-ph-mask=""
               className={cn(
                 "max-w-[85%] whitespace-pre-wrap break-words rounded-card px-4 py-2 text-sm [overflow-wrap:anywhere]",
                 visitor ? "border border-line bg-glass text-fg" : "bg-fg text-bg",

@@ -71,7 +71,8 @@ export function ConversationList({ projectId, initial }: { projectId: string; in
                   href={threadPath(projectId, c.id)}
                   className="flex min-w-0 flex-col gap-1 px-4 py-3 hover:bg-hover focus-visible:bg-hover sm:px-6"
                 >
-                  <span className="truncate font-medium">
+                  {/* data-ph-mask: PostHog session replay masks visitor text inside it (second layer; the route isn't recorded at all). */}
+                  <span data-ph-mask="" className="truncate font-medium">
                     {c.firstMessagePreview || <span className="text-muted">No visitor message</span>}
                   </span>
                   <span className="flex flex-wrap gap-x-3 text-sm text-muted">

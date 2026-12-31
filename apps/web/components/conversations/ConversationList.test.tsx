@@ -128,4 +128,12 @@ describe("ConversationList", () => {
     render({ conversations: [summary(1, { firstMessagePreview: "" })], nextCursor: null });
     expect(items()).toEqual(["No visitor message"]);
   });
+
+  test("every preview sits inside a data-ph-mask element (PostHog replay masks it)", () => {
+    render({ conversations: [summary(1), summary(2, { firstMessagePreview: "" })], nextCursor: null });
+    const previews = [...container.querySelectorAll("ul.divide-y > li > a > span:first-child")];
+    expect(previews).toHaveLength(2);
+    for (const preview of previews) expect(preview.hasAttribute("data-ph-mask")).toBe(true);
+    expect(container.querySelector("[data-ph-mask]")!.textContent).toBe("Question 1");
+  });
 });
