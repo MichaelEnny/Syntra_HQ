@@ -42,9 +42,35 @@ export const TYPE_LABELS: Readonly<Record<KnowledgeSourceType, string>> = {
   txt: "Text file",
 };
 
+/**
+ * How long an upload may stay `uploading`. After this, claim_knowledge_source
+ * refuses it as expired (supabase/migrations/20261231214213_knowledge_bucket_and_claim.sql,
+ * `created_at >= now() - interval '2 hours'`), so it can never finish. Keep the two in step.
+ */
+export const UPLOAD_EXPIRY_MS = 2 * 60 * 60 * 1000;
+
+export const ABANDONED_UPLOAD_HINT = "Upload didn’t finish. Delete it and upload again.";
+
+/** An upload that was reserved but never finished in time: it can only be deleted. */
+export const isAbandoned = (source: KnowledgeSource, now: number = Date.now()) =>
+  source.status === "uploading" && now - Date.parse(source.createdAt) > UPLOAD_EXPIRY_MS;
+
 /** Still being worked on: the list keeps refreshing while any source is. */
-export const isInProgress = (source: KnowledgeSource) =>
-  source.status === "uploading" || source.status === "processing";
+export const isInProgress = (source: KnowledgeSource, now: number = Date.now()) =>
+  source.status === "processing" || (source.status === "uploading" && !isAbandoned(source, now));
+
+export interface DisplayStatus {
+  label: string;
+  tone: "ready" | "processing" | "failed";
+  hint?: string;
+}
+
+/** What the list shows for a source: §6.4, plus abandoned uploads as Failed. */
+export function displayStatus(source: KnowledgeSource, now: number = Date.now()): DisplayStatus {
+  if (isAbandoned(source, now)) return { label: STATUS_LABELS.failed, tone: "failed", hint: ABANDONED_UPLOAD_HINT };
+  const tone = source.status === "ready" ? "ready" : source.status === "failed" ? "failed" : "processing";
+  return { label: STATUS_LABELS[source.status], tone };
+}
 
 /** The limit message. PLAN_LIMITS is read for display only: the server enforces it. */
 export function sourceLimitMessage(plan: Plan): string {

@@ -16,7 +16,7 @@ import { EmptyState } from "../ui/EmptyState";
 import { Input } from "../ui/Input";
 import * as api from "./api";
 import { ACCEPT, checkFile } from "./files";
-import { STATUS_LABELS, TYPE_LABELS, isInProgress, sourceLimitMessage } from "./sources";
+import { TYPE_LABELS, displayStatus, isInProgress, sourceLimitMessage } from "./sources";
 
 /** How often the list refreshes while a source is processing. */
 export const REFRESH_MS = 3000;
@@ -185,6 +185,7 @@ function SourceRow({ source, onDeleted }: { source: KnowledgeSource; onDeleted: 
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
+  const status = displayStatus(source);
 
   async function remove() {
     setBusy(true);
@@ -206,10 +207,11 @@ function SourceRow({ source, onDeleted }: { source: KnowledgeSource; onDeleted: 
             <p className="text-xs text-muted">
               {TYPE_LABELS[source.type]} · Added {formatCreated(source.createdAt)}
             </p>
+            {status.hint && <p className="text-xs text-danger">{status.hint}</p>}
           </div>
           <div className="flex items-center gap-2">
-            <Badge variant={source.status === "ready" ? "solid" : "outline"} className={source.status === "failed" ? "border-danger! text-danger" : ""}>
-              {STATUS_LABELS[source.status]}
+            <Badge variant={status.tone === "ready" ? "solid" : "outline"} className={status.tone === "failed" ? "border-danger! text-danger" : ""}>
+              {status.label}
             </Badge>
             <Button variant="ghost" onClick={() => setConfirming(true)} aria-label={`Delete ${source.title}`}>
               Delete
@@ -258,7 +260,7 @@ export function KnowledgeManager({
 }) {
   const router = useRouter();
   const refresh = () => router.refresh();
-  const working = sources.some(isInProgress);
+  const working = sources.some((source) => isInProgress(source));
 
   useEffect(() => {
     if (!working) return;
