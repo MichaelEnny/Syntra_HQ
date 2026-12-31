@@ -1,4 +1,4 @@
-import { describe, expect, test } from "vitest";
+import { describe, expect, test, vi } from "vitest";
 import { APP_NAME, EMBED_MOBILE_BREAKPOINT_PX } from "./constants";
 import {
   EMBED_MESSAGE_SOURCE,
@@ -103,3 +103,18 @@ describe("embedMessage", () => {
 test("the mobile breakpoint is 480 px", () => {
   expect(EMBED_MOBILE_BREAKPOINT_PX).toBe(480);
 });
+
+// widget.js bundles embed.ts and must stay small: zod alone adds ~92 KB gzipped.
+test("embed.ts never loads zod, directly or through its imports", async () => {
+  vi.resetModules();
+  vi.doMock("zod", () => {
+    throw new Error("embed.ts must not import zod");
+  });
+  try {
+    await expect(import("./embed")).resolves.toHaveProperty("parsePanelMessage");
+  } finally {
+    vi.doUnmock("zod");
+    vi.resetModules();
+  }
+});
+
