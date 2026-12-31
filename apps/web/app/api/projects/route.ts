@@ -11,26 +11,11 @@ import {
   readJson,
   unauthorized,
 } from "../../../lib/projects/http";
-import {
-  createProject,
-  getOwnPlan,
-  getOwnedProject,
-  listProjects,
-} from "../../../lib/projects/projects";
+import { ensureAccount, readPlan } from "../../../lib/accounts/accounts";
+import { createProject, getOwnedProject, listProjects } from "../../../lib/projects/projects";
 import { currentUserId } from "../../../lib/projects/session";
 import { createOwnerClient } from "../../../lib/supabase/owner";
 import { createServiceClient } from "../../../lib/supabase/service";
-
-/**
- * No `accounts` row yet: the first sign-in creates it (P1F-T08), so this is a
- * short race. 404 `not_found` with a clear message, by decision: ApiErrorCode
- * has no closer code.
- */
-const accountNotReady = () =>
-  errorResponse(
-    "not_found",
-    "Your account is still being set up. Wait a moment and try again.",
-  );
 
 /** GET /api/projects: the caller's projects, oldest first. */
 export async function GET(): Promise<Response> {
@@ -55,17 +40,15 @@ export async function POST(request: Request): Promise<Response> {
 
   try {
     const owner = createOwnerClient();
+    const service = createServiceClient();
+    // The account row may not exist yet on a first request; create it first.
+    await ensureAccount(service, userId);
     // The plan comes from the database, never from the request.
-    const plan = await getOwnPlan(owner, userId);
-    if (!plan) return accountNotReady();
+    const plan = await readPlan(owner);
 
-    const result = await createProject(
-      createServiceClient(),
-      userId,
-      input.data.name,
-      PLAN_LIMITS[plan].projects,
-    );
-    if (result.status === "not_found") return accountNotReady();
+    const result = await createProject(service, userId, input.data.name, PLAN_LIMITS[plan].projects);
+    // ensureAccount just made sure the row exists, so this can't happen.
+    if (result.status === "not_found") throw new Error("create_project found no account after ensureAccount");
     if (result.status === "limit_reached") {
       const limit = PLAN_LIMITS[plan].projects;
       return errorResponse(

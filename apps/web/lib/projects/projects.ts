@@ -1,5 +1,5 @@
 import type { Database } from "@repo/db";
-import { PLANS, type Plan, type Project } from "@repo/shared";
+import type { Project } from "@repo/shared";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 type Client = SupabaseClient<Database>;
@@ -50,23 +50,6 @@ export async function getOwnedProject(owner: Client, id: string): Promise<Projec
   return data ? toProject(data) : null;
 }
 
-/**
- * The caller's plan, read from their own account row through the owner client,
- * never from the request. Null when the row doesn't exist yet (the first
- * sign-in creates it, P1F-T08).
- */
-export async function getOwnPlan(owner: Client, userId: string): Promise<Plan | null> {
-  const { data, error } = await owner
-    .from("accounts")
-    .select("plan")
-    .eq("clerk_user_id", userId)
-    .maybeSingle();
-  if (error) throw new DatabaseError(error.message);
-  if (!data) return null;
-  // An unknown value gets Free, the plan that allows least.
-  return (PLANS as readonly string[]).includes(data.plan) ? (data.plan as Plan) : "free";
-}
-
 export type CreateProjectResult =
   | { status: "ok"; projectId: string }
   | { status: "limit_reached" }
@@ -74,7 +57,7 @@ export type CreateProjectResult =
 
 /**
  * Creates a project with `create_project`, which checks the limit under a lock.
- * Service client only, after the route has the caller's id and plan.
+ * Service client only, after the route has ensured the account and read the plan.
  */
 export async function createProject(
   service: Client,

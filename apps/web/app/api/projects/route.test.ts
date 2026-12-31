@@ -179,14 +179,30 @@ describe("POST /api/projects", () => {
     expect(state.db.projects).toEqual([]);
   });
 
-  test("an account that doesn't exist yet gets a clear error, not a 500", async () => {
+  test("a first request creates the account on Free, then the project", async () => {
     state.userId = "user_just_signed_up";
     const res = await post({ name: "First" });
-    expect(res.status).toBe(404);
-    expect(await errorOf(res)).toEqual({
-      code: "not_found",
-      message: expect.stringContaining("still being set up"),
-    });
+    expect(res.status).toBe(201);
+    expect(state.db.accounts).toContainEqual(
+      expect.objectContaining({ clerk_user_id: "user_just_signed_up", plan: "free" }),
+    );
+    // And it is on Free: the next one is refused.
+    expect((await post({ name: "Second" })).status).toBe(402);
+  });
+
+  test("ensuring the account never changes an existing plan", async () => {
+    state.userId = PRO;
+    expect((await post({ name: "One" })).status).toBe(201);
+    expect((await post({ name: "Two" })).status).toBe(201);
+    expect(state.db.accounts.find((a) => a.clerk_user_id === PRO)?.plan).toBe("pro");
+  });
+
+  test("an unknown stored plan gets 500, never a bigger limit", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    state.db.accounts.find((a) => a.clerk_user_id === FREE)!.plan = "enterprise";
+    const res = await post({ name: "One" });
+    expect(res.status).toBe(500);
+    expect(state.db.projects).toEqual([]);
   });
 });
 

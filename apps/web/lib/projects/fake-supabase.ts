@@ -3,7 +3,8 @@
  * calls the project routes make. It copies the rules the real database applies,
  * so route tests can check behaviour, not just which calls were made:
  * - the owner client sees only rows the signed-in owner owns (the RLS policies);
- * - the service client sees everything (service_role skips RLS);
+ * - the service client sees everything (service_role skips RLS), and only it may
+ *   upsert an account, which never changes an existing row;
  * - `create_project` checks the project limit and makes a public key.
  * The real rules are tested on pglite in packages/db.
  */
@@ -71,7 +72,7 @@ function visible(viewer: Viewer, table: Table, row: Row): boolean {
 class FakeQuery implements PromiseLike<{ data: unknown; error: { message: string } | null }> {
   private filters: [string, unknown][] = [];
   private orders: [string, boolean][] = [];
-  private mode: "select" | "update" | "delete" = "select";
+  private mode: "select" | "update" | "delete" | "upsert" = "select";
   private values: Record<string, unknown> = {};
   private single = false;
 
@@ -102,6 +103,12 @@ class FakeQuery implements PromiseLike<{ data: unknown; error: { message: string
     this.mode = "delete";
     return this;
   }
+  /** `INSERT … ON CONFLICT DO NOTHING` on accounts, as `ensureAccount` sends it. */
+  upsert(values: { clerk_user_id: string }, options?: { ignoreDuplicates?: boolean }) {
+    this.mode = "upsert";
+    this.values = { ...values, ignoreDuplicates: options?.ignoreDuplicates ?? false };
+    return this;
+  }
   maybeSingle() {
     this.single = true;
     return this;
@@ -113,6 +120,7 @@ class FakeQuery implements PromiseLike<{ data: unknown; error: { message: string
       this.db.failNext = null;
       return { data: null, error: { message } };
     }
+    if (this.mode === "upsert") return this.upsertAccount();
     const rows = this.db[this.table] as Row[];
     const matched = rows.filter(
       (row) =>
@@ -133,6 +141,17 @@ class FakeQuery implements PromiseLike<{ data: unknown; error: { message: string
     });
     const copies = sorted.map((row) => ({ ...row }));
     return { data: this.single ? (copies[0] ?? null) : copies, error: null };
+  }
+
+  private upsertAccount() {
+    if (this.viewer.kind !== "service" || this.table !== "accounts") {
+      return { data: null, error: { message: "permission denied for table accounts" } };
+    }
+    const userId = this.values.clerk_user_id as string;
+    const existing = this.db.accounts.find((a) => a.clerk_user_id === userId);
+    if (!existing) addAccount(this.db, userId, "free");
+    else if (!this.values.ignoreDuplicates) existing.plan = "free";
+    return { data: null, error: null };
   }
 
   then<A = { data: unknown; error: { message: string } | null }, B = never>(

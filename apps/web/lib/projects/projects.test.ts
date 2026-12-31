@@ -4,13 +4,12 @@ import { readJson } from "./http";
 import {
   DatabaseError,
   createProject,
-  getOwnPlan,
   getOwnedProject,
   toProject,
 } from "./projects";
 
 // The fake mimics supabase-js closely enough for these functions; the cast says so.
-type Client = Parameters<typeof getOwnPlan>[0];
+type Client = Parameters<typeof getOwnedProject>[0];
 const owner = (db: ReturnType<typeof createFakeDatabase>, userId: string) =>
   fakeClient(db, { kind: "owner", userId }) as unknown as Client;
 const service = (db: ReturnType<typeof createFakeDatabase>) =>
@@ -40,20 +39,11 @@ describe("toProject", () => {
   });
 });
 
-describe("getOwnPlan", () => {
-  test("reads the caller's plan; an unknown value is Free; no row is null", async () => {
-    const db = createFakeDatabase();
-    addAccount(db, "user_pro", "pro");
-    addAccount(db, "user_odd", "enterprise");
-    expect(await getOwnPlan(owner(db, "user_pro"), "user_pro")).toBe("pro");
-    expect(await getOwnPlan(owner(db, "user_odd"), "user_odd")).toBe("free");
-    expect(await getOwnPlan(owner(db, "user_new"), "user_new")).toBeNull();
-  });
-
-  test("a database error throws DatabaseError", async () => {
+describe("DatabaseError", () => {
+  test("a failed read throws DatabaseError", async () => {
     const db = createFakeDatabase();
     db.failNext = "boom";
-    await expect(getOwnPlan(owner(db, "u"), "u")).rejects.toBeInstanceOf(DatabaseError);
+    await expect(getOwnedProject(owner(db, "u"), "id")).rejects.toBeInstanceOf(DatabaseError);
   });
 });
 
