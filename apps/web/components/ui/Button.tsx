@@ -25,5 +25,5 @@ export function Button({ variant = "primary", className, ...props }: ButtonProps
   );
 
   if (props.href !== undefined) return <Link {...props} className={classes} />;
-  return <button type="button" {...props} className={classes} />;
+  return <button {...props} type={props.type ?? "button"} className={classes} />;
 }

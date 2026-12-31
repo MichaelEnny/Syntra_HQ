@@ -16,6 +16,10 @@ describe("Button", () => {
     expect(html).toMatch(/^<button type="button"[^>]*>Save<\/button>$/);
   });
 
+  test("keeps the default type when a wrapper forwards undefined", () => {
+    expect(render(<Button type={undefined}>Save</Button>)).toContain('type="button"');
+  });
+
   test("keeps an explicit type", () => {
     expect(render(<Button type="submit">Send</Button>)).toContain('type="submit"');
   });
