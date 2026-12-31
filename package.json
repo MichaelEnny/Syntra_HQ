@@ -11,7 +11,8 @@
     "typecheck": "tsc --noEmit && pnpm -r run typecheck",
     "lint": "eslint . --max-warnings 0",
     "test": "vitest run",
-    "build": "pnpm -r run build"
+    "build": "pnpm -r run build",
+    "db:types": "node -e \"const{execSync}=require('node:child_process');const{writeFileSync}=require('node:fs');const url=process.env.NEXT_PUBLIC_SUPABASE_URL;if(!url)throw new Error('Missing environment variable NEXT_PUBLIC_SUPABASE_URL.');if(!process.env.SUPABASE_ACCESS_TOKEN)throw new Error('Missing environment variable SUPABASE_ACCESS_TOKEN.');const ref=new URL(url).hostname.split('.')[0];const types=execSync('pnpm --silent dlx supabase@3.8.0 gen types typescript --schema public --remote='+ref,{encoding:'utf8',stdio:['ignore','pipe','inherit']});writeFileSync('packages/db/types.ts',types);\""
   },
   "devDependencies": {
     "@types/node": "^24.19.5",
