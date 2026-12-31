@@ -258,6 +258,14 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      claim_knowledge_source: {
+        Args: { p_project_id: string; p_source_id: string }
+        Returns: {
+          status: string
+          storage_key: string
+          type: string
+        }[]
+      }
       consume_message: {
         Args: { p_message_limit: number; p_project_id: string }
         Returns: {

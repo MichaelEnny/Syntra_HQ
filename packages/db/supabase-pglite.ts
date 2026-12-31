@@ -33,6 +33,27 @@ const SUPABASE_STUB = `
     grant all on functions to anon, authenticated, service_role;
   alter default privileges in schema public
     grant all on sequences to anon, authenticated, service_role;
+
+  -- Supabase Storage's tables, cut down to the columns our migrations and tests use.
+  -- As in a real project, RLS is on for storage.objects with no policies.
+  create schema storage;
+  grant usage on schema storage to anon, authenticated, service_role;
+  create table storage.buckets (
+    id text primary key,
+    name text not null unique,
+    public boolean default false,
+    file_size_limit bigint,
+    allowed_mime_types text[],
+    created_at timestamptz default now()
+  );
+  create table storage.objects (
+    id uuid primary key default gen_random_uuid(),
+    bucket_id text references storage.buckets (id),
+    name text,
+    created_at timestamptz default now()
+  );
+  alter table storage.objects enable row level security;
+  grant all on storage.buckets, storage.objects to anon, authenticated, service_role;
 `;
 
 export interface SupabasePglite {
