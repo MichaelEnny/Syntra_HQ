@@ -1,1 +1,79 @@
 @import "tailwindcss";
+
+/*
+ * Design tokens (docs/project.md §13). One set of names, two themes.
+ * A page picks its theme with data-theme="dark" or data-theme="light" on a wrapper.
+ * The visitor's system setting is never used. Color is for errors only.
+ */
+@theme inline {
+  --color-bg: var(--theme-bg);
+  --color-fg: var(--theme-fg);
+  --color-muted: var(--theme-muted);
+  --color-glass: var(--theme-glass);
+  --color-hover: var(--theme-hover);
+  --color-line: var(--theme-line);
+  --color-field: var(--theme-field);
+  --color-danger: var(--theme-danger);
+  --shadow-glass: var(--theme-shadow);
+}
+
+@theme {
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --radius-control: 0.625rem;
+  --radius-card: 1rem;
+  --blur-glass: 16px;
+}
+
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+  --theme-bg: #f4f4f5;
+  --theme-glow: #d4d4d8;
+  --theme-fg: #09090b;
+  --theme-muted: #46464d;
+  --theme-glass: rgb(255 255 255 / 0.65);
+  --theme-hover: rgb(0 0 0 / 0.07);
+  --theme-line: rgb(0 0 0 / 0.12);
+  --theme-field: #6b6b73;
+  --theme-danger: #a3001b;
+  --theme-shadow: 0 8px 32px rgb(0 0 0 / 0.08);
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --theme-bg: #09090b;
+  --theme-glow: #2e2e33;
+  --theme-fg: #fafafa;
+  --theme-muted: #bdbdc6;
+  --theme-glass: rgb(255 255 255 / 0.07);
+  --theme-hover: rgb(255 255 255 / 0.12);
+  --theme-line: rgb(255 255 255 / 0.16);
+  --theme-field: #a1a1aa;
+  --theme-danger: #ff9b9b;
+  --theme-shadow: 0 8px 32px rgb(0 0 0 / 0.5);
+}
+
+@layer base {
+  /* The soft glow gives the glass panels something to blur. */
+  [data-theme] {
+    background-color: var(--theme-bg);
+    background-image: radial-gradient(circle at 20% 0%, var(--theme-glow), transparent 60%);
+    color: var(--theme-fg);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--theme-fg);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
