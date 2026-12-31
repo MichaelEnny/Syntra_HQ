@@ -2,10 +2,22 @@ import { PUBLIC_KEY_PREFIX } from "@repo/shared";
 import { Card } from "../ui/Card";
 import { Section } from "./Section";
 
-/** Placeholders only. The dashboard's Install page gives the real tag with the project's key. */
-export const INSTALL_SNIPPET = `<script src="https://YOUR-APP-URL/widget.js" data-key="${PUBLIC_KEY_PREFIX}YOUR_PUBLIC_KEY"></script>`;
+export const APP_URL_PLACEHOLDER = "https://YOUR-APP-URL";
+export const PUBLIC_KEY_PLACEHOLDER = `${PUBLIC_KEY_PREFIX}YOUR_PUBLIC_KEY`;
+
+/**
+ * The install tag shown on the landing page. The host is the app's URL when it's set,
+ * a placeholder otherwise. The key is always a placeholder: the dashboard's Install
+ * page (§6.9) gives the real tag with the project's key.
+ */
+export function installSnippet(appUrl: string | undefined): string {
+  const host = appUrl?.trim().replace(/\/+$/, "") || APP_URL_PLACEHOLDER;
+  return `<script src="${host}/widget.js" data-key="${PUBLIC_KEY_PLACEHOLDER}"></script>`;
+}
 
 export function Install() {
+  // Inlined by Next at build time, so the page stays static.
+  const snippet = installSnippet(process.env.NEXT_PUBLIC_APP_URL);
   return (
     <Section
       id="install"
@@ -14,7 +26,7 @@ export function Install() {
     >
       <Card className="landing-reveal min-w-0 p-0!">
         <pre className="overflow-x-auto p-5 text-sm">
-          <code>{INSTALL_SNIPPET}</code>
+          <code>{snippet}</code>
         </pre>
       </Card>
     </Section>
