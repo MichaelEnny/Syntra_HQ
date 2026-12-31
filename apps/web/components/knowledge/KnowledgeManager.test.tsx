@@ -115,7 +115,7 @@ describe("sources list", () => {
   test("shows title, type, status and date; uploading shows as Processing; titles render as text", () => {
     render([
       source({ title: "<b>bold</b>", status: "ready" }),
-      source({ id: "s2", title: "Guide", type: "pdf", status: "uploading" }),
+      source({ id: "s2", title: "Guide", type: "pdf", status: "uploading", createdAt: new Date().toISOString() }),
       source({ id: "s3", title: "Broken", type: "md", status: "failed" }),
     ]);
     const rows = [...container.querySelectorAll("li")].map((li) => li.textContent);
@@ -143,6 +143,28 @@ describe("sources list", () => {
     act(() => vi.advanceTimersByTime(REFRESH_MS));
     render([source({ status: "ready" })]);
     act(() => vi.advanceTimersByTime(REFRESH_MS * 5));
+    expect(refresh).toHaveBeenCalledTimes(1);
+  });
+
+  test("an upload abandoned over 2 hours ago shows Failed with the hint, and the list doesn't poll for it", () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(Date.parse("2026-12-31T12:00:00.000Z"));
+    render([source({ status: "uploading", type: "pdf", createdAt: "2026-12-31T09:59:00.000Z" })]);
+    const row = container.querySelector("li")!.textContent;
+    expect(row).toContain("Failed");
+    expect(row).toContain("Upload didn’t finish. Delete it and upload again.");
+    expect(row).not.toContain("Processing");
+    expect(container.textContent).not.toContain("this list updates by itself");
+    act(() => vi.advanceTimersByTime(REFRESH_MS * 5));
+    expect(refresh).not.toHaveBeenCalled();
+  });
+
+  test("a recent upload still shows Processing and polls", () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(Date.parse("2026-12-31T12:00:00.000Z"));
+    render([source({ status: "uploading", type: "pdf", createdAt: "2026-12-31T10:01:00.000Z" })]);
+    expect(container.querySelector("li")!.textContent).toContain("Processing");
+    act(() => vi.advanceTimersByTime(REFRESH_MS));
     expect(refresh).toHaveBeenCalledTimes(1);
   });
 
