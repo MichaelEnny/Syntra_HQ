@@ -1,3 +1,4 @@
+// The entry point: esbuild bundles this file into widget.js (scripts/build.mjs).
 import { boot } from "./loader";
 
 // `currentScript` is only set while this script first runs, so read it now.
