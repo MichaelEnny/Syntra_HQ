@@ -46,7 +46,7 @@ export function MobileMenu() {
         ref={panelRef}
         id={panelId}
         hidden={!open}
-        className="absolute inset-x-0 top-full border-b border-line bg-glass px-4 py-3 shadow-glass backdrop-blur-glass"
+        className="absolute inset-x-0 top-full border-b border-line bg-bg px-4 py-3 shadow-glass"
       >
         <nav aria-label="Main">
           <NavLinks onNavigate={() => setOpen(false)} className="flex-col" />
