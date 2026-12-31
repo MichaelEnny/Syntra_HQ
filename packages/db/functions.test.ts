@@ -371,6 +371,7 @@ describe("function access", () => {
     `select * from consume_message('${PROJECT}', 2000)`,
     `select * from save_chat_turn('${PROJECT}', gen_random_uuid(), 'Hi', 'Hello')`,
     `select * from match_chunks('${PROJECT}', '${vec({ 0: 1 })}')`,
+    `select * from claim_knowledge_source('${PROJECT}', '${MISSING}')`,
   ];
 
   test.each(["anon", "authenticated"] as const)("%s can't execute any of them", async (role) => {
@@ -391,7 +392,14 @@ describe("function access", () => {
        from pg_proc p where p.pronamespace = 'public'::regnamespace order by p.proname`,
     );
     expect(rows).toEqual(
-      ["consume_message", "create_project", "match_chunks", "reserve_knowledge_source", "save_chat_turn"].map(
+      [
+        "claim_knowledge_source",
+        "consume_message",
+        "create_project",
+        "match_chunks",
+        "reserve_knowledge_source",
+        "save_chat_turn",
+      ].map(
         (proname) => ({
           proname,
           prosecdef: false,
