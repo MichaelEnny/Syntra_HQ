@@ -1,14 +1,5 @@
-import { describe, expect, test, vi } from "vitest";
+import { describe, expect, test } from "vitest";
 import { FRAME_HEADER_RULES } from "./frameHeaders";
-import { MOCK_REPLY, MOCK_REPLY_DELAY_MS, getReply } from "./mockReply";
-
-describe("getReply", () => {
-  test("waits, then returns the mock reply", async () => {
-    const wait = vi.fn(async () => {});
-    expect(await getReply("hi", wait)).toBe(MOCK_REPLY);
-    expect(wait).toHaveBeenCalledWith(MOCK_REPLY_DELAY_MS);
-  });
-});
 
 describe("frame headers", () => {
   const cspFor = (path: string) => {

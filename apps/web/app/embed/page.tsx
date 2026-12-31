@@ -9,12 +9,13 @@ type Props = { searchParams: Promise<{ key?: string | string[] }> };
 
 export default async function EmbedPage({ searchParams }: Props) {
   const { key } = await searchParams;
-  const config = await getEmbedConfig(typeof key === "string" ? key : undefined);
+  const publicKey = typeof key === "string" ? key : undefined;
+  const config = await getEmbedConfig(publicKey);
 
   return (
     <div data-theme="light" className="min-h-dvh">
-      {config ? (
-        <ChatPanel config={config} />
+      {config && publicKey ? (
+        <ChatPanel config={config} publicKey={publicKey} />
       ) : (
         // A bad key gets a quiet message, not the panel.
         <div role="status" className="flex h-dvh items-center justify-center p-6 text-center">
