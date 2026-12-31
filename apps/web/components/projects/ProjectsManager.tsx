@@ -7,7 +7,9 @@ import { Card } from "../ui/Card";
 import { EmptyState } from "../ui/EmptyState";
 import { Input } from "../ui/Input";
 import * as api from "./api";
-import { formatCreated, installPath, knowledgePath, projectLimitMessage } from "./format";
+import { currentUsage } from "../../lib/usage/usage";
+import { conversationsPath, formatCreated, installPath, knowledgePath, projectLimitMessage } from "./format";
+import { UsageMeter } from "./UsageMeter";
 
 /** Trimmed and within the limit, or the reason it isn't. */
 function checkName(raw: string): { name: string } | { error: string } {
@@ -73,10 +75,15 @@ function CreateProjectForm({ plan, onCreated }: { plan: Plan; onCreated: (projec
 
 function ProjectRow({
   project,
+  plan,
+  now,
   onRenamed,
   onDeleted,
 }: {
   project: Project;
+  plan: Plan;
+  /** The server's time when the page was rendered (ISO), so server and browser agree on the month. */
+  now: string;
   onRenamed: (project: Project) => void;
   onDeleted: (id: string) => void;
 }) {
@@ -142,8 +149,12 @@ function ProjectRow({
               {/* Project names are owner input: rendered as text. */}
               <h2 className="truncate text-base font-semibold">{project.name}</h2>
               <p className="text-sm text-muted">Created {formatCreated(project.createdAt)}</p>
+              <UsageMeter usage={currentUsage(project, plan, new Date(now))} className="mt-2" />
             </div>
             <div className="flex flex-wrap gap-2">
+              <Button variant="secondary" href={conversationsPath(project.id)}>
+                Conversations
+              </Button>
               <Button variant="secondary" href={knowledgePath(project.id)}>
                 Knowledge
               </Button>
@@ -187,7 +198,17 @@ function ProjectRow({
 }
 
 /** The owner's projects with create, rename and delete. Starts from the server's list. */
-export function ProjectsManager({ plan, initialProjects }: { plan: Plan; initialProjects: Project[] }) {
+export function ProjectsManager({
+  plan,
+  initialProjects,
+  now,
+}: {
+  /** Read on the server (getCurrentAccount). */
+  plan: Plan;
+  initialProjects: Project[];
+  /** The server's render time (ISO), for this month's usage. */
+  now: string;
+}) {
   const [projects, setProjects] = useState(initialProjects);
 
   return (
@@ -204,6 +225,8 @@ export function ProjectsManager({ plan, initialProjects }: { plan: Plan; initial
             <ProjectRow
               key={project.id}
               project={project}
+              plan={plan}
+              now={now}
               onRenamed={(renamed) => setProjects((list) => list.map((p) => (p.id === renamed.id ? renamed : p)))}
               onDeleted={(id) => setProjects((list) => list.filter((p) => p.id !== id))}
             />
