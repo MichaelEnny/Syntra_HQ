@@ -64,19 +64,30 @@ describe("pricing", () => {
     return pricing.slice(start, next === -1 ? undefined : next);
   };
 
+  /** Each feature line's full text, without tags or the decorative dash. */
+  const features = (plan: string) =>
+    [...card(plan).matchAll(/<li\b[^>]*>(.*?)<\/li>/g)].map((m) =>
+      m[1]!.replace(/<span aria-hidden="true"[^>]*>.*?<\/span>/, "").replace(/<[^>]+>/g, ""),
+    );
+  const n = (value: number) => value.toLocaleString("en-US");
+  const plural = (value: number, one: string, many: string) => `${n(value)} ${value === 1 ? one : many}`;
+
   test("shows the Pro price from PRO_PRICE_USD_PER_MONTH", () => {
-    expect(card("pro")).toContain(`$${PRO_PRICE_USD_PER_MONTH}`);
-    expect(card("free")).toContain("$0");
+    // `>…<` makes it the whole text node, so $190 can't pass for $19.
+    expect(card("pro")).toContain(`>$${PRO_PRICE_USD_PER_MONTH}<`);
+    expect(card("free")).toContain(">$0<");
   });
 
   test.each(["free", "pro"] as const)("the %s card shows the limits from PLAN_LIMITS", (plan) => {
     const limits = PLAN_LIMITS[plan];
-    const text = card(plan);
-    expect(text).toContain(`${limits.projects.toLocaleString("en-US")} project`);
-    expect(text).toContain(`${limits.messagesPerMonth.toLocaleString("en-US")} messages a month`);
-    expect(text).toContain(`${limits.knowledgeSources.toLocaleString("en-US")} knowledge sources`);
-    expect(text).toContain(limits.customize.buttonColor ? "Any button color" : "Default button color");
-    expect(text).toContain(limits.customize.hideBadge ? "Hide the" : "badge shown");
+    const lines = features(plan);
+    expect(lines).toContain(plural(limits.projects, "project", "projects"));
+    expect(lines).toContain(`${plural(limits.messagesPerMonth, "message", "messages")} a month per project`);
+    expect(lines).toContain(
+      `${plural(limits.knowledgeSources, "knowledge source", "knowledge sources")} per project (files or pasted text)`,
+    );
+    expect(lines).toContain(limits.customize.buttonColor ? "Any button color" : "Default button color");
+    expect(lines).toContain(limits.customize.hideBadge ? "Hide the “Powered by” badge" : "“Powered by” badge shown");
   });
 });
 

@@ -25,7 +25,7 @@ export function Pricing() {
               <p className="text-sm text-muted">{blurb}</p>
             </div>
             <p>
-              <span className="text-4xl font-semibold tracking-tight">${price}</span>
+              <span className="text-4xl font-semibold tracking-tight">{`$${price}`}</span>
               <span className="text-muted"> / month</span>
             </p>
             <ul className="flex flex-1 flex-col gap-2 text-sm">

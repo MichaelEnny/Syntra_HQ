@@ -12,7 +12,7 @@ export function Install() {
       title="One tag to install"
       intro="Paste this before the closing </body> tag. Your dashboard gives you the tag with your own key."
     >
-      <Card className="landing-reveal min-w-0 p-0">
+      <Card className="landing-reveal min-w-0 p-0!">
         <pre className="overflow-x-auto p-5 text-sm">
           <code>{INSTALL_SNIPPET}</code>
         </pre>

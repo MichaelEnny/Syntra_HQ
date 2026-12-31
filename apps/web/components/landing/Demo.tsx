@@ -18,7 +18,7 @@ export function Demo() {
       intro="This is a static example of a conversation. It is a picture, not a working chat."
     >
       <figure aria-label="Example conversation" className="landing-reveal mx-auto w-full max-w-md">
-        <Card className="flex flex-col gap-4 p-0">
+        <Card className="flex flex-col gap-4 p-0!">
           <div className="flex items-center justify-between gap-3 border-b border-line px-5 py-4">
             <span className="font-semibold">Chat with us</span>
             <Badge>Example</Badge>
