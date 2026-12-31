@@ -7,6 +7,11 @@ export type Json =
   | Json[]
 
 export type Database = {
+  // Allows to automatically instantiate createClient with right options
+  // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
+  __InternalSupabase: {
+    PostgrestVersion: "17.2"
+  }
   public: {
     Tables: {
       accounts: {
@@ -253,7 +258,57 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      consume_message: {
+        Args: { p_message_limit: number; p_project_id: string }
+        Returns: {
+          messages_used: number
+          period_start: string
+          status: string
+        }[]
+      }
+      create_project: {
+        Args: { p_name: string; p_owner_id: string; p_project_limit: number }
+        Returns: {
+          project_id: string
+          public_key: string
+          status: string
+        }[]
+      }
+      match_chunks: {
+        Args: { p_project_id: string; p_query_embedding: string }
+        Returns: {
+          content: string
+          distance: number
+          id: string
+          source_id: string
+        }[]
+      }
+      reserve_knowledge_source: {
+        Args: {
+          p_project_id: string
+          p_source_limit: number
+          p_storage_key: string
+          p_title: string
+          p_type: string
+        }
+        Returns: {
+          source_id: string
+          status: string
+        }[]
+      }
+      save_chat_turn: {
+        Args: {
+          p_bot_reply: string
+          p_conversation_id?: string
+          p_project_id: string
+          p_visitor_id: string
+          p_visitor_message: string
+        }
+        Returns: {
+          conversation_id: string
+          status: string
+        }[]
+      }
     }
     Enums: {
       [_ in never]: never
