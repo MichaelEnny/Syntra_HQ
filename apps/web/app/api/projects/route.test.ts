@@ -18,7 +18,16 @@ vi.mock("../../../lib/supabase/owner", () => ({
   createOwnerClient: () => fakeClient(state.db, { kind: "owner", userId: state.userId }),
 }));
 vi.mock("../../../lib/supabase/service", () => ({
-  createServiceClient: () => fakeClient(state.db, { kind: "service" }),
+  // An empty `knowledge` bucket: project delete removes the project's files first.
+  createServiceClient: () => ({
+    ...fakeClient(state.db, { kind: "service" }),
+    storage: {
+      from: () => ({
+        list: async () => ({ data: [], error: null }),
+        remove: async () => ({ data: [], error: null }),
+      }),
+    },
+  }),
 }));
 
 const collection = await import("./route");

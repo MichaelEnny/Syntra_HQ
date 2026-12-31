@@ -12,9 +12,11 @@ import {
   readJson,
   unauthorized,
 } from "../../../../lib/projects/http";
-import { deleteProject, renameProject } from "../../../../lib/projects/projects";
+import { removeProjectFiles } from "../../../../lib/knowledge/files";
+import { deleteProject, getOwnedProject, renameProject } from "../../../../lib/projects/projects";
 import { currentUserId } from "../../../../lib/projects/session";
 import { createOwnerClient } from "../../../../lib/supabase/owner";
+import { createServiceClient } from "../../../../lib/supabase/service";
 
 interface Context {
   params: Promise<{ id: string }>;
@@ -42,7 +44,7 @@ export async function PATCH(request: Request, { params }: Context): Promise<Resp
   }
 }
 
-/** DELETE /api/projects/:id: deletes the caller's project and everything in it. */
+/** DELETE /api/projects/:id: deletes the caller's project, its files and everything in it. */
 export async function DELETE(_request: Request, { params }: Context): Promise<Response> {
   if (!(await currentUserId())) return unauthorized();
 
@@ -50,8 +52,17 @@ export async function DELETE(_request: Request, { params }: Context): Promise<Re
   if (!path.success) return errorResponse("invalid_input", "The project id is not valid.");
 
   try {
+    const owner = createOwnerClient();
+    // RLS: another owner's project reads as missing, so it's a 404 too.
+    if (!(await getOwnedProject(owner, path.data.id))) return notFound();
+
+    // Files first, with the service client now that ownership is checked. If any
+    // can't be removed, this throws and the project is kept (500), so its files
+    // are never orphaned. The database rows go with the project (cascade).
+    await removeProjectFiles(createServiceClient(), path.data.id);
+
     // The owner client: RLS lets an owner delete only their own project.
-    if (!(await deleteProject(createOwnerClient(), path.data.id))) return notFound();
+    if (!(await deleteProject(owner, path.data.id))) return notFound();
     return new Response(null, { status: 204 });
   } catch (cause) {
     return internalError("delete project failed", cause);
