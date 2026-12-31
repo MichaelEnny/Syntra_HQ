@@ -17,3 +17,6 @@ export const MAX_WIDGET_LABEL_CHARS = 40;
 export const MAX_WIDGET_HEADER_CHARS = 60;
 
 export const CONVERSATIONS_PAGE_SIZE = 50;
+
+/** Below this viewport width (px) the widget panel goes full screen. */
+export const EMBED_MOBILE_BREAKPOINT_PX = 480;

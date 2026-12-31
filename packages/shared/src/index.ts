@@ -1,6 +1,7 @@
 export * from "./constants";
 export * from "./plans";
 export * from "./domain";
+export * from "./embed";
 export * from "./errors";
 export * from "./routes/common";
 export * from "./routes/widget";
