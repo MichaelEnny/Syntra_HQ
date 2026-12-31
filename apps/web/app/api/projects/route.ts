@@ -21,6 +21,11 @@ import { currentUserId } from "../../../lib/projects/session";
 import { createOwnerClient } from "../../../lib/supabase/owner";
 import { createServiceClient } from "../../../lib/supabase/service";
 
+/**
+ * No `accounts` row yet: the first sign-in creates it (P1F-T08), so this is a
+ * short race. 404 `not_found` with a clear message, by decision: ApiErrorCode
+ * has no closer code.
+ */
 const accountNotReady = () =>
   errorResponse(
     "not_found",
