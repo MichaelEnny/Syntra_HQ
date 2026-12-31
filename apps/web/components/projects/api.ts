@@ -26,11 +26,12 @@ export async function call<T>(path: string, init: RequestInit, read: (res: Respo
     return NETWORK_ERROR;
   }
   if (res.ok) return { ok: true, data: await read(res) };
-  const body = (await res.json().catch(() => null)) as ApiError | null;
+  // An empty, non-JSON or unexpected error body falls back to the generic error.
+  const body = (await res.json().catch(() => null)) as Partial<ApiError> | null;
   return {
     ok: false,
-    code: body?.error.code ?? "internal_error",
-    message: body?.error.message ?? "Something went wrong. Try again.",
+    code: body?.error?.code ?? "internal_error",
+    message: body?.error?.message ?? "Something went wrong. Try again.",
   };
 }
 
