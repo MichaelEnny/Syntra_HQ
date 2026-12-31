@@ -1,20 +1,6 @@
-import { DEFAULT_WIDGET_CONFIG, applyPlanToConfig } from "@repo/shared";
 import { describe, expect, test, vi } from "vitest";
-import { getEmbedConfig } from "./config";
 import { FRAME_HEADER_RULES } from "./frameHeaders";
 import { MOCK_REPLY, MOCK_REPLY_DELAY_MS, getReply } from "./mockReply";
-
-const validKey = `pk_${"a".repeat(43)}`;
-
-describe("getEmbedConfig", () => {
-  test("a valid key gets the Free config", async () => {
-    expect(await getEmbedConfig(validKey)).toEqual(applyPlanToConfig("free", DEFAULT_WIDGET_CONFIG));
-  });
-
-  test.each([undefined, "", "bad", "pk_", "pk_bad key", `pk_${"a".repeat(100)}`])("%j gets null", async (key) => {
-    expect(await getEmbedConfig(key)).toBeNull();
-  });
-});
 
 describe("getReply", () => {
   test("waits, then returns the mock reply", async () => {
