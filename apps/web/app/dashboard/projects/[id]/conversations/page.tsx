@@ -2,16 +2,18 @@ import { APP_NAME, idSchema } from "@repo/shared";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ConversationList } from "../../../../../components/conversations/ConversationList";
+import { UsageMeter } from "../../../../../components/projects/UsageMeter";
 import { getCurrentAccount } from "../../../../../lib/accounts/current";
 import { listConversations } from "../../../../../lib/conversations/conversations";
 import { getOwnedProject } from "../../../../../lib/projects/projects";
+import { currentUsage } from "../../../../../lib/usage/usage";
 import { createOwnerClient } from "../../../../../lib/supabase/owner";
 
 export const metadata: Metadata = { title: `Conversations · ${APP_NAME}` };
 
 export default async function ConversationsPage({ params }: { params: Promise<{ id: string }> }) {
-  // Creates the account on the first signed-in visit, like every dashboard page.
-  await getCurrentAccount();
+  // Creates the account on the first signed-in visit, and reads the plan on the server.
+  const { plan } = await getCurrentAccount();
 
   const id = idSchema.safeParse((await params).id);
   if (!id.success) notFound();
@@ -26,6 +28,7 @@ export default async function ConversationsPage({ params }: { params: Promise<{ 
       <div className="flex min-w-0 flex-col gap-1">
         <p className="truncate text-sm text-muted">{project.name}</p>
         <h1 className="text-2xl font-semibold tracking-tight">Conversations</h1>
+        <UsageMeter usage={currentUsage(project, plan, new Date())} className="mt-1" />
       </div>
       <ConversationList projectId={project.id} initial={firstPage} />
     </div>

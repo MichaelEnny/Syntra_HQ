@@ -16,7 +16,8 @@ export default async function ProjectsPage() {
   return (
     <div className="flex min-w-0 flex-col gap-6">
       <h1 className="text-2xl font-semibold tracking-tight">Projects</h1>
-      <ProjectsManager plan={plan} initialProjects={projects} />
+      {/* The server's time decides "this month", so the server and browser renders agree. */}
+      <ProjectsManager plan={plan} initialProjects={projects} now={new Date().toISOString()} />
     </div>
   );
 }

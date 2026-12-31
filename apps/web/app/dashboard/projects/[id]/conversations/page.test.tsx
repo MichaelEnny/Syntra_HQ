@@ -68,6 +68,17 @@ describe("conversations list page", () => {
     expect(html).toContain("Acme &lt;i&gt;site&lt;/i&gt;");
     expect(html).toContain("&lt;b&gt;hi&lt;/b&gt;");
     expect(html).toContain("2 messages");
+    // The header shows this month's usage, with the plan read on the server.
+    expect(html).toContain("0 / 100 messages this month");
+  });
+
+  test("the header's usage: a count this month against the plan, and the quota note at the limit", async () => {
+    listConversations.mockResolvedValue({ conversations: [], nextCursor: null });
+    const periodStart = new Date().toISOString();
+    getOwnedProject.mockResolvedValue({ ...project, messagesUsed: 100, periodStart });
+    const html = renderToStaticMarkup(await list());
+    expect(html).toContain("100 / 100 messages this month");
+    expect(html).toContain("The widget is showing the quota message until");
   });
 
   test("another owner's (or a missing) project: the not-found page, nothing listed", async () => {

@@ -30,8 +30,9 @@ let container: HTMLDivElement;
 let root: Root;
 let fetchMock: ReturnType<typeof vi.fn>;
 
-function render(plan: Plan, projects: Project[]) {
-  act(() => root.render(<ProjectsManager plan={plan} initialProjects={projects} />));
+const NOW = "2026-12-31T22:30:00.000Z";
+function render(plan: Plan, projects: Project[], now = NOW) {
+  act(() => root.render(<ProjectsManager plan={plan} initialProjects={projects} now={now} />));
 }
 const json = (status: number, body: unknown) =>
   new Response(body === undefined ? null : JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
@@ -66,6 +67,40 @@ afterEach(() => {
 });
 
 describe("ProjectsManager", () => {
+  test("each project: this month's usage against the plan, and links to Conversations, Knowledge and Install", () => {
+    render("free", [project({ messagesUsed: 37 })]);
+    expect(container.textContent).toContain("37 / 100 messages this month");
+    expect(container.textContent).not.toContain("quota message");
+    const id = "00000000-0000-4000-8000-000000000001";
+    expect(byText("a", "Conversations")!.getAttribute("href")).toBe(`/dashboard/projects/${id}/conversations`);
+    expect(byText("a", "Knowledge")!.getAttribute("href")).toBe(`/dashboard/projects/${id}/knowledge`);
+    expect([...container.querySelectorAll("li a")].map((a) => a.textContent)).toEqual(["Conversations", "Knowledge", "Install"]);
+  });
+
+  test("usage uses the Pro limit for a Pro owner", () => {
+    render("pro", [project({ messagesUsed: 1234 })]);
+    expect(container.textContent).toContain("1,234 / 2,000 messages this month");
+  });
+
+  test("a count from last month shows 0 (consume_message resets it lazily)", () => {
+    render("free", [project({ messagesUsed: 80, periodStart: "2026-11-01T00:00:00.000Z" })]);
+    expect(container.textContent).toContain("0 / 100 messages this month");
+  });
+
+  test("at the limit: the quota note with the reset date", () => {
+    render("free", [project({ messagesUsed: 100 })]);
+    expect(container.textContent).toContain("100 / 100 messages this month");
+    expect(container.textContent).toContain("The widget is showing the quota message until January 1, 2027.");
+  });
+
+  test("a newly created project starts at 0 / limit", async () => {
+    render("free", []);
+    fetchMock.mockResolvedValueOnce(json(201, { project: project({ id: "00000000-0000-4000-8000-000000000002", periodStart: NOW }) }));
+    type(container.querySelector("input")!, "New site");
+    await submit(container.querySelector("form")!);
+    expect(container.textContent).toContain("0 / 100 messages this month");
+  });
+
   test("no projects: the empty state with a create prompt", () => {
     render("free", []);
     expect(container.textContent).toContain("No projects yet");

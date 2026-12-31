@@ -12,6 +12,9 @@ export const installPath = (projectId: string) =>
 export const knowledgePath = (projectId: string) =>
   `/dashboard/projects/${encodeURIComponent(projectId)}/knowledge`;
 
+export const conversationsPath = (projectId: string) =>
+  `/dashboard/projects/${encodeURIComponent(projectId)}/conversations`;
+
 /** The limit message. PLAN_LIMITS is read for display only: the server enforces it. */
 export function projectLimitMessage(plan: Plan): string {
   const limit = PLAN_LIMITS[plan].projects;
