@@ -1,0 +1,39 @@
+/*
+ * Landing page motion. CSS only, so the page reads fully without JavaScript.
+ * Everything sits inside `no-preference`: with reduced motion on, nothing animates
+ * and every element is shown in its final state.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  .landing-enter {
+    animation: landing-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+  .landing-delay-1 {
+    animation-delay: 120ms;
+  }
+  .landing-delay-2 {
+    animation-delay: 240ms;
+  }
+  .landing-delay-3 {
+    animation-delay: 360ms;
+  }
+
+  /* Scroll reveal only where the browser supports scroll-driven animations. Elsewhere content just shows. */
+  @supports (animation-timeline: view()) {
+    .landing-reveal {
+      animation: landing-rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 70%;
+    }
+  }
+}
+
+@keyframes landing-rise {
+  from {
+    opacity: 0;
+    translate: 0 16px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
