@@ -19,7 +19,10 @@ function errorResponse(code: ApiErrorCode, message: string): Response {
   });
 }
 
-/** GET /api/widget/config?key=pk_... → the project's widget config, plan applied. */
+/**
+ * GET /api/widget/config?key=pk_... → the project's widget config, plan applied.
+ * The response is exactly `GetWidgetConfigResponse`: the loader (P2P-T03) relies on it.
+ */
 export async function GET(request: Request): Promise<Response> {
   const params = Object.fromEntries(new URL(request.url).searchParams);
   const query = getWidgetConfigQuerySchema.safeParse(params);
