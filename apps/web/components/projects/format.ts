@@ -9,6 +9,9 @@ export const formatCreated = (iso: string) => DATE.format(new Date(iso));
 export const installPath = (projectId: string) =>
   `/dashboard/projects/${encodeURIComponent(projectId)}/install`;
 
+export const knowledgePath = (projectId: string) =>
+  `/dashboard/projects/${encodeURIComponent(projectId)}/knowledge`;
+
 /** The limit message. PLAN_LIMITS is read for display only: the server enforces it. */
 export function projectLimitMessage(plan: Plan): string {
   const limit = PLAN_LIMITS[plan].projects;

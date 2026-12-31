@@ -14,7 +14,8 @@ const NETWORK_ERROR = {
   message: "Couldn’t reach the server. Check your connection and try again.",
 } as const;
 
-async function call<T>(path: string, init: RequestInit, read: (res: Response) => Promise<T>): Promise<ApiResult<T>> {
+/** A JSON call to our API: `{ ok, data }`, or the `{ error }` body's code and message. */
+export async function call<T>(path: string, init: RequestInit, read: (res: Response) => Promise<T>): Promise<ApiResult<T>> {
   let res: Response;
   try {
     res = await fetch(path, {

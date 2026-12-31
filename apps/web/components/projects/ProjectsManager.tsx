@@ -7,7 +7,7 @@ import { Card } from "../ui/Card";
 import { EmptyState } from "../ui/EmptyState";
 import { Input } from "../ui/Input";
 import * as api from "./api";
-import { formatCreated, installPath, projectLimitMessage } from "./format";
+import { formatCreated, installPath, knowledgePath, projectLimitMessage } from "./format";
 
 /** Trimmed and within the limit, or the reason it isn't. */
 function checkName(raw: string): { name: string } | { error: string } {
@@ -144,6 +144,9 @@ function ProjectRow({
               <p className="text-sm text-muted">Created {formatCreated(project.createdAt)}</p>
             </div>
             <div className="flex flex-wrap gap-2">
+              <Button variant="secondary" href={knowledgePath(project.id)}>
+                Knowledge
+              </Button>
               <Button variant="secondary" href={installPath(project.id)}>
                 Install
               </Button>
