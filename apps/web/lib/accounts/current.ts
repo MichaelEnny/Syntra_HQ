@@ -13,9 +13,13 @@ export interface CurrentAccount {
 }
 
 /**
- * The signed-in owner's account, created on the first visit. Runs once per request:
- * the dashboard layout and its pages render in parallel, and both call this, so a page
- * never reads before the row exists.
+ * The signed-in owner's plan. First it creates the owner's account row if it's missing
+ * (`ensureAccount`, through the service client, keyed by the Clerk session's user ID;
+ * an existing row is left as it is). Then it reads the plan through the owner client,
+ * so RLS returns only the owner's own row.
+ *
+ * Runs once per request (React `cache`): the dashboard layout and its pages render in
+ * parallel and both call this, so a page never reads before the row exists.
  *
  * The user ID comes only from the Clerk session.
  */

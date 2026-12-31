@@ -1,4 +1,5 @@
 import { PUBLIC_KEY_PREFIX } from "@repo/shared";
+import { installSnippet as buildSnippet } from "../install/snippet";
 import { Card } from "../ui/Card";
 import { Section } from "./Section";
 
@@ -12,7 +13,8 @@ export const PUBLIC_KEY_PLACEHOLDER = `${PUBLIC_KEY_PREFIX}YOUR_PUBLIC_KEY`;
  */
 export function installSnippet(appUrl: string | undefined): string {
   const host = appUrl?.trim().replace(/\/+$/, "") || APP_URL_PLACEHOLDER;
-  return `<script src="${host}/widget.js" data-key="${PUBLIC_KEY_PLACEHOLDER}"></script>`;
+  // The same tag builder as the dashboard's Install page, so the two can't drift.
+  return buildSnippet(host, PUBLIC_KEY_PLACEHOLDER);
 }
 
 export function Install() {
