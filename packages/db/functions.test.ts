@@ -384,7 +384,7 @@ describe("function access", () => {
     for (const sql of CALLS) await call(sql);
   });
 
-  test("only service_role holds EXECUTE, and each is SECURITY INVOKER with an empty search_path", async () => {
+  test("only service_role holds EXECUTE (plus authenticated on list_conversations), and each is SECURITY INVOKER with an empty search_path", async () => {
     const { rows } = await db.admin.query(
       `select p.proname, p.prosecdef, p.proconfig,
               array(select case x.grantee when 0 then 'public' else x.grantee::regrole::text end
@@ -396,6 +396,7 @@ describe("function access", () => {
         "claim_knowledge_source",
         "consume_message",
         "create_project",
+        "list_conversations",
         "match_chunks",
         "reserve_knowledge_source",
         "save_chat_turn",
@@ -404,7 +405,8 @@ describe("function access", () => {
           proname,
           prosecdef: false,
           proconfig: ['search_path=""'],
-          grantees: ["service_role"],
+          // list_conversations runs with the owner's token, under RLS.
+          grantees: proname === "list_conversations" ? ["authenticated", "service_role"] : ["service_role"],
         }),
       ),
     );
