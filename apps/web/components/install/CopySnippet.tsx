@@ -38,7 +38,8 @@ export function CopySnippet({ snippet }: { snippet: string }) {
 
   return (
     <Card className="flex min-w-0 flex-col gap-3 p-0!">
-      <pre className="overflow-x-auto px-5 pt-5 text-sm">
+      {/* Wraps, so the whole tag is visible on a phone too. */}
+      <pre className="px-5 pt-5 text-sm break-all whitespace-pre-wrap">
         <code data-testid="install-snippet">{snippet}</code>
       </pre>
       <div className="flex flex-wrap items-center gap-3 px-5 pb-5">
