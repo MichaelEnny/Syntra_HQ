@@ -3,7 +3,7 @@
 import { APP_NAME, MAX_MESSAGE_CHARS, type WidgetConfig } from "@repo/shared";
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { createHostLink } from "../../lib/embed/hostLink";
-import { getReply } from "../../lib/embed/mockReply";
+import { sendChat } from "../../lib/embed/chat";
 import { browserStorage, getVisitorId } from "../../lib/embed/visitorId";
 import { cn } from "../ui/cn";
 import { MessageList, type ChatMessage } from "./MessageList";
@@ -12,7 +12,7 @@ import { PANEL_FRAME_CLASSES } from "./panelLayout";
 let nextId = 0;
 const newMessageId = () => `m${++nextId}`;
 
-export function ChatPanel({ config }: { config: WidgetConfig }) {
+export function ChatPanel({ config, publicKey }: { config: WidgetConfig; publicKey: string }) {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [draft, setDraft] = useState("");
   const [typing, setTyping] = useState(false);
@@ -26,7 +26,7 @@ export function ChatPanel({ config }: { config: WidgetConfig }) {
     [],
   );
 
-  // Visitor ID: read once in the browser. Phase 3 sends it with each chat message.
+  // Visitor ID: read once in the browser, sent with each chat message.
   const visitorIdRef = useRef<string | null>(null);
   useEffect(() => {
     visitorIdRef.current = getVisitorId(browserStorage());
@@ -72,16 +72,21 @@ export function ChatPanel({ config }: { config: WidgetConfig }) {
     if (!text || typing) return;
     setDraft("");
     setError(null);
-    setMessages((m) => [...m, { id: newMessageId(), from: "visitor", text }]);
+    const visitorMessage: ChatMessage = { id: newMessageId(), from: "visitor", text };
+    setMessages((m) => [...m, visitorMessage]);
     setTyping(true);
-    try {
-      const reply = await getReply(text);
-      setMessages((m) => [...m, { id: newMessageId(), from: "bot", text: reply }]);
+    const visitorId = visitorIdRef.current ?? getVisitorId(browserStorage());
+    visitorIdRef.current = visitorId;
+    const outcome = await sendChat({ publicKey, visitorId, message: text });
+    setTyping(false);
+    if (outcome.ok) {
+      setMessages((m) => [...m, { id: newMessageId(), from: "bot", text: outcome.reply }]);
       if (document.visibilityState === "hidden") setUnread((n) => n + 1);
-    } catch {
-      setError("Your message couldn’t be sent. Try again.");
-    } finally {
-      setTyping(false);
+    } else {
+      // Not sent: take the bubble back and return the text to the input, so the visitor can retry.
+      setMessages((m) => m.filter((message) => message.id !== visitorMessage.id));
+      setDraft((current) => current || text);
+      setError(outcome.error);
     }
   }
 

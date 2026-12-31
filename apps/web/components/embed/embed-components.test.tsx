@@ -30,7 +30,7 @@ describe("ChatPanel", () => {
   const config = { ...DEFAULT_WIDGET_CONFIG, headerText: "Help <i>desk</i>", showBadge: true };
 
   test("shows the header text as text, a close button, an input and the badge", () => {
-    const html = renderToStaticMarkup(<ChatPanel config={config} />);
+    const html = renderToStaticMarkup(<ChatPanel config={config} publicKey="pk_test" />);
     expect(html).toContain("Help &lt;i&gt;desk&lt;/i&gt;");
     expect(html).toContain('aria-label="Close chat"');
     expect(html).toMatch(new RegExp(`<textarea[^>]*maxLength="${MAX_MESSAGE_CHARS}"`));
@@ -39,7 +39,7 @@ describe("ChatPanel", () => {
   });
 
   test("hides the badge when showBadge is false", () => {
-    const html = renderToStaticMarkup(<ChatPanel config={{ ...config, showBadge: false }} />);
+    const html = renderToStaticMarkup(<ChatPanel config={{ ...config, showBadge: false }} publicKey="pk_test" />);
     expect(html).not.toContain("Powered by");
   });
 });
