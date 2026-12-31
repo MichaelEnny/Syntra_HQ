@@ -8,12 +8,16 @@ interface FakeResult {
 }
 const db = vi.hoisted(() => ({
   result: { data: null, error: null } as FakeResult,
+  /** Set to make creating the client throw, as a missing variable does. */
+  createError: null as Error | null,
   calls: [] as { table: string; columns: string; column: string; value: string }[],
 }));
 
 // The service client, faked down to the one query the route makes.
 vi.mock("../../../../lib/supabase/service", () => ({
-  createServiceClient: () => ({
+  createServiceClient: () => {
+    if (db.createError) throw db.createError;
+    return {
     from: (table: string) => ({
       select: (columns: string) => ({
         eq: (column: string, value: string) => ({
@@ -24,7 +28,8 @@ vi.mock("../../../../lib/supabase/service", () => ({
         }),
       }),
     }),
-  }),
+    };
+  },
 }));
 
 const { GET, OPTIONS } = await import("./route");
@@ -58,6 +63,7 @@ const get = (query: string, origin = "https://customer.example") =>
 
 afterEach(() => {
   db.result = { data: null, error: null };
+  db.createError = null;
   db.calls = [];
   vi.restoreAllMocks();
 });
@@ -120,6 +126,18 @@ describe("GET /api/widget/config", () => {
     const res = await get(`?key=${KEY}`);
     expect(res.status).toBe(500);
     expect(JSON.stringify(await res.json())).not.toContain("secret_table");
+  });
+
+  test("a client that can't be created gets a JSON 500 with CORS, and the cause stays in the log", async () => {
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    db.createError = new Error("Missing environment variable SOME_VARIABLE.");
+    const res = await get(`?key=${KEY}`);
+    expect(res.status).toBe(500);
+    expect(res.headers.get("access-control-allow-origin")).toBe("*");
+    const body = await res.json();
+    expect(body).toEqual({ error: { code: "internal_error", message: expect.any(String) } });
+    expect(JSON.stringify(body)).not.toContain("SOME_VARIABLE");
+    expect(log).toHaveBeenCalledWith(expect.any(String), expect.stringContaining("SOME_VARIABLE"));
   });
 
   test("returns only the config: no project id, owner or usage", async () => {

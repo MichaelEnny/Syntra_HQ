@@ -6,7 +6,7 @@ import {
   type GetWidgetConfigResponse,
 } from "@repo/shared";
 import { createServiceClient } from "../../../../lib/supabase/service";
-import { findWidgetConfig } from "../../../../lib/widget/config";
+import { findWidgetConfig, type WidgetConfigLookup } from "../../../../lib/widget/config";
 import { WIDGET_CONFIG_CACHE_CONTROL, WIDGET_CORS_HEADERS } from "../../../../lib/widget/http";
 
 // TODO(Phase 3): Arcjet rate limit per route + public key + IP (docs/project.md §3, §9).
@@ -25,7 +25,13 @@ export async function GET(request: Request): Promise<Response> {
   const query = getWidgetConfigQuerySchema.safeParse(params);
   if (!query.success) return errorResponse("invalid_input", "A valid public key is required.");
 
-  const result = await findWidgetConfig(createServiceClient(), query.data.key);
+  let result: WidgetConfigLookup;
+  try {
+    result = await findWidgetConfig(createServiceClient(), query.data.key);
+  } catch (cause) {
+    // A missing variable or a network failure: still a JSON error the loader can read.
+    result = { status: "error", message: cause instanceof Error ? cause.message : String(cause) };
+  }
   if (result.status === "not_found") return errorResponse("not_found", "No widget for this key.");
   if (result.status === "error") {
     console.error("widget config lookup failed:", result.message);
