@@ -282,6 +282,22 @@ export type Database = {
           status: string
         }[]
       }
+      list_conversations: {
+        Args: {
+          p_before_created_at?: string
+          p_before_id?: string
+          p_limit?: number
+          p_project_id: string
+        }
+        Returns: {
+          created_at: string
+          first_message_preview: string
+          id: string
+          message_count: number
+          project_id: string
+          visitor_id: string
+        }[]
+      }
       match_chunks: {
         Args: { p_project_id: string; p_query_embedding: string }
         Returns: {

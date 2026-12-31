@@ -360,14 +360,16 @@ describe("RLS helpers", () => {
     ]);
   });
 
-  test("API roles can't call any function in public", async () => {
+  test("API roles can't call any function in public, except the owner's list_conversations", async () => {
     const { rows } = await db.admin.query(
       `select p.proname, r.rolname
        from pg_proc p, pg_roles r
        where p.pronamespace = 'public'::regnamespace
          and r.rolname in ('anon', 'authenticated')
-         and has_function_privilege(r.oid, p.oid, 'execute')`,
+         and has_function_privilege(r.oid, p.oid, 'execute')
+       order by 1, 2`,
     );
-    expect(rows).toEqual([]);
+    // list_conversations is SECURITY INVOKER: the owner's RLS scopes it (§6.7).
+    expect(rows).toEqual([{ proname: "list_conversations", rolname: "authenticated" }]);
   });
 });
