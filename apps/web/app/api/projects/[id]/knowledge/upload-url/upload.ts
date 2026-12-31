@@ -9,7 +9,8 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 
 /** Helpers shared by the upload-url and finalize routes. */
 
-export const KNOWLEDGE_BUCKET = "knowledge";
+// Defined once, in lib/knowledge/files.ts; re-exported for the upload routes.
+export { KNOWLEDGE_BUCKET } from "../../../../../../lib/knowledge/files";
 
 /**
  * The Content-Type to upload each file type with. The bucket accepts only these
