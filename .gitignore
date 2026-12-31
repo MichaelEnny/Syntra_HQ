@@ -19,3 +19,6 @@ coverage/
 
 # TypeScript
 *.tsbuildinfo
+
+# Built by apps/widget on every build; served at /widget.js
+apps/web/public/widget.js
