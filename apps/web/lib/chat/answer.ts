@@ -31,7 +31,7 @@ export async function retrieve(
 }
 
 /**
- * The conversation's last 6 messages, oldest first. The caller has already checked that
+ * The conversation's last 6 messages, oldest first, each question before its reply. The caller has already checked that
  * the conversation belongs to the project.
  */
 export async function history(service: ServiceClient, conversationId: string): Promise<HistoryMessage[]> {
@@ -40,6 +40,10 @@ export async function history(service: ServiceClient, conversationId: string): P
     .select("role, body")
     .eq("conversation_id", conversationId)
     .order("created_at", { ascending: false })
+    // A question and its reply are saved back to back and can share a timestamp on a
+    // coarse clock. Then the reply ('bot') sorts first here, so after the reverse the
+    // question comes first. `id` only makes the order total.
+    .order("role", { ascending: true })
     .order("id", { ascending: false })
     .limit(HISTORY_MESSAGES);
   if (error) throw new Error(`Could not read the history: ${error.message}`);

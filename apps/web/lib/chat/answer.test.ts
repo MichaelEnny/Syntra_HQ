@@ -81,7 +81,7 @@ function pgliteService(): ServiceClient {
           const { rows } = await db.queryAs(
             "service_role",
             null,
-            "select role, body from public.messages where conversation_id = $1 order by created_at desc, id desc limit $2",
+            "select role, body from public.messages where conversation_id = $1 order by created_at desc, role asc, id desc limit $2",
             [conversationId, limit],
           );
           return { data: rows, error: null };
@@ -162,18 +162,29 @@ describe("retrieve", () => {
   });
 });
 
+/** Adds a message `seconds` after a fixed start time. */
+const addMessage = (conversation: string, role: "visitor" | "bot", body: string, seconds: number) =>
+  db.admin.query(
+    "insert into messages (conversation_id, role, body, created_at) values ($1, $2, $3, timestamptz '2026-12-01 10:00:00+00' + make_interval(secs => $4))",
+    [conversation, role, body, seconds],
+  );
+const newConversation = async () =>
+  (
+    await db.admin.query<{ id: string }>(
+      "insert into conversations (project_id, visitor_id) values ($1, gen_random_uuid()) returning id",
+      [PROJECT],
+    )
+  ).rows[0]!.id;
+
 describe("history", () => {
   let conversation: string;
   beforeAll(async () => {
-    const { rows } = await db.admin.query<{ id: string }>(
-      "insert into conversations (project_id, visitor_id) values ($1, gen_random_uuid()) returning id",
-      [PROJECT],
-    );
-    conversation = rows[0]!.id;
-    // 5 exchanges: q1/a1 … q5/a5, in order.
+    conversation = await newConversation();
+    // 5 exchanges: q1/a1 … q5/a5, one second apart. Explicit times: inserts in a row
+    // can share a clock_timestamp(), which made the order random in CI.
     for (let i = 1; i <= 5; i++) {
-      await db.admin.query("insert into messages (conversation_id, role, body) values ($1, 'visitor', $2)", [conversation, `q${i}`]);
-      await db.admin.query("insert into messages (conversation_id, role, body) values ($1, 'bot', $2)", [conversation, `a${i}`]);
+      await addMessage(conversation, "visitor", `q${i}`, 2 * i);
+      await addMessage(conversation, "bot", `a${i}`, 2 * i + 1);
     }
   });
 
@@ -191,12 +202,21 @@ describe("history", () => {
   });
 
   test("a short conversation returns what it has", async () => {
-    const { rows } = await db.admin.query<{ id: string }>(
-      "insert into conversations (project_id, visitor_id) values ($1, gen_random_uuid()) returning id",
-      [PROJECT],
-    );
-    await db.admin.query("insert into messages (conversation_id, role, body) values ($1, 'visitor', 'only')", [rows[0]!.id]);
-    expect(await history(pgliteService(), rows[0]!.id)).toEqual([{ role: "visitor", body: "only" }]);
+    const id = await newConversation();
+    await addMessage(id, "visitor", "only", 0);
+    expect(await history(pgliteService(), id)).toEqual([{ role: "visitor", body: "only" }]);
+  });
+
+  test("a question and its reply with the same timestamp: the question still comes first", async () => {
+    // Repeat with fresh random IDs: the old id-only tie-break got this wrong about half the time.
+    for (let run = 0; run < 20; run++) {
+      const id = await newConversation();
+      for (let i = 1; i <= 4; i++) {
+        await addMessage(id, "bot", `a${i}`, i);
+        await addMessage(id, "visitor", `q${i}`, i);
+      }
+      expect((await history(pgliteService(), id)).map((m) => m.body)).toEqual(["q2", "a2", "q3", "a3", "q4", "a4"]);
+    }
   });
 });
 
@@ -262,7 +282,7 @@ describe("requests supabase-js sends", () => {
     expect(url.pathname).toBe("/rest/v1/messages");
     expect(url.searchParams.get("select")).toBe("role,body");
     expect(url.searchParams.get("conversation_id")).toBe("eq.11111111-1111-4111-8111-111111111111");
-    expect(url.searchParams.get("order")).toBe("created_at.desc,id.desc");
+    expect(url.searchParams.get("order")).toBe("created_at.desc,role.asc,id.desc");
     expect(url.searchParams.get("limit")).toBe("6");
   });
 });
