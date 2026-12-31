@@ -62,7 +62,8 @@ export function ConversationList({ projectId, initial }: { projectId: string; in
       {conversations.length === 0 ? (
         <EmptyState title="No conversations yet" description="No conversations yet. Install the widget to start." />
       ) : (
-        <Card className="p-0">
+        // p-0! beats the Card's p-6: cn only joins classes, so the later CSS rule would win.
+        <Card className="p-0!">
           <ul className="divide-y divide-line">
             {conversations.map((c) => (
               <li key={c.id}>
