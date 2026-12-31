@@ -13,6 +13,18 @@ const db = vi.hoisted(() => ({
   calls: [] as { table: string; columns: string; column: string; value: string }[],
 }));
 
+/** What the Arcjet check answers. */
+const arcjet = vi.hoisted(() => ({
+  result: { allowed: true } as { allowed: true } | { allowed: false; reason: "rate_limited" | "injection" },
+  calls: [] as string[],
+}));
+vi.mock("../../../../lib/arcjet/protect", () => ({
+  protectConfig: async (_request: Request, publicKey: string) => {
+    arcjet.calls.push(publicKey);
+    return arcjet.result;
+  },
+}));
+
 // The service client, faked down to the one query the route makes.
 vi.mock("../../../../lib/supabase/service", () => ({
   createServiceClient: () => {
@@ -65,6 +77,8 @@ afterEach(() => {
   db.result = { data: null, error: null };
   db.createError = null;
   db.calls = [];
+  arcjet.result = { allowed: true };
+  arcjet.calls = [];
   vi.restoreAllMocks();
 });
 
@@ -178,6 +192,32 @@ describe("GET /api/widget/config", () => {
       expect(res.headers.get("access-control-allow-origin")).toBe("*");
       expect(res.headers.get("cache-control")).toBe("no-store");
     }
+  });
+});
+
+describe("Arcjet rate limit on GET /api/widget/config", () => {
+  test("checks the limit for the requested key before the lookup", async () => {
+    stored("free");
+    const res = await get(`?key=${KEY}`);
+    expect(res.status).toBe(200);
+    expect(arcjet.calls).toEqual([KEY]);
+  });
+
+  test("over the limit: 429 rate_limited, with CORS and no lookup", async () => {
+    stored("pro");
+    arcjet.result = { allowed: false, reason: "rate_limited" };
+    const res = await get(`?key=${KEY}`);
+    expect(res.status).toBe(429);
+    expect(await res.json()).toEqual({ error: { code: "rate_limited", message: expect.any(String) } });
+    expect(res.headers.get("Access-Control-Allow-Origin")).toBe("*");
+    expect(res.headers.get("Cache-Control")).toBe("no-store");
+    expect(db.calls).toEqual([]);
+  });
+
+  test("a malformed key gets 400 without spending a rate-limit check", async () => {
+    const res = await get("?key=nope");
+    expect(res.status).toBe(400);
+    expect(arcjet.calls).toEqual([]);
   });
 });
 
