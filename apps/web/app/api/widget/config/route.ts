@@ -5,11 +5,10 @@ import {
   type ApiErrorCode,
   type GetWidgetConfigResponse,
 } from "@repo/shared";
+import { protectConfig } from "../../../../lib/arcjet/protect";
 import { createServiceClient } from "../../../../lib/supabase/service";
 import { findWidgetConfig, type WidgetConfigLookup } from "../../../../lib/widget/config";
 import { WIDGET_CONFIG_CACHE_CONTROL, WIDGET_CORS_HEADERS } from "../../../../lib/widget/http";
-
-// TODO(Phase 3): Arcjet rate limit per route + public key + IP (docs/project.md §3, §9).
 
 function errorResponse(code: ApiErrorCode, message: string): Response {
   const body: ApiError = { error: { code, message } };
@@ -27,6 +26,10 @@ export async function GET(request: Request): Promise<Response> {
   const params = Object.fromEntries(new URL(request.url).searchParams);
   const query = getWidgetConfigQuerySchema.safeParse(params);
   if (!query.success) return errorResponse("invalid_input", "A valid public key is required.");
+
+  // Arcjet: 60 per minute per route + public key + IP (docs/project.md §3, §9). Fails open.
+  const protection = await protectConfig(request, query.data.key);
+  if (!protection.allowed) return errorResponse("rate_limited", "Too many requests. Try again in a minute.");
 
   let result: WidgetConfigLookup;
   try {
