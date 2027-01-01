@@ -12,6 +12,9 @@ export const installPath = (projectId: string) =>
 export const knowledgePath = (projectId: string) =>
   `/dashboard/projects/${encodeURIComponent(projectId)}/knowledge`;
 
+export const customizePath = (projectId: string) =>
+  `/dashboard/projects/${encodeURIComponent(projectId)}/customize`;
+
 export const conversationsPath = (projectId: string) =>
   `/dashboard/projects/${encodeURIComponent(projectId)}/conversations`;
 
