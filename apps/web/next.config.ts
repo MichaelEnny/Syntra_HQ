@@ -1,5 +1,5 @@
 import type { NextConfig } from "next";
-import { FRAME_HEADER_RULES } from "./lib/embed/frameHeaders";
+import { SECURITY_HEADER_RULES } from "./lib/security/headers";
 
 const nextConfig: NextConfig = {
   // Agents follow the root CLAUDE.md, so Next must not write AGENTS.md on `pnpm dev`.
@@ -8,7 +8,7 @@ const nextConfig: NextConfig = {
   // The shared package ships TypeScript source, so Next compiles it.
   transpilePackages: ["@repo/shared"],
   async headers() {
-    return FRAME_HEADER_RULES;
+    return SECURITY_HEADER_RULES;
   },
 };
 
