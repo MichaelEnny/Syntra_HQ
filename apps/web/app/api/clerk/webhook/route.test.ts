@@ -17,6 +17,8 @@ const state = vi.hoisted(() => ({
   subscriptions: new Map<string, Item[]>(),
   subscriptionCalls: [] as string[],
   failWrite: false,
+  /** Thrown by Clerk's API when set. */
+  clerkError: null as unknown,
 }));
 
 vi.mock("@clerk/nextjs/server", () => ({
@@ -24,6 +26,7 @@ vi.mock("@clerk/nextjs/server", () => ({
     billing: {
       getUserBillingSubscription: async (userId: string) => {
         state.subscriptionCalls.push(userId);
+        if (state.clerkError !== null) throw state.clerkError;
         const items = state.subscriptions.get(userId);
         if (!items) throw new Error("not found");
         return { subscriptionItems: items };
@@ -99,6 +102,7 @@ beforeEach(() => {
   state.subscriptions.clear();
   state.subscriptionCalls.length = 0;
   state.failWrite = false;
+  state.clerkError = null;
   vi.spyOn(console, "info").mockImplementation(() => {});
   vi.spyOn(console, "warn").mockImplementation(() => {});
   vi.spyOn(console, "error").mockImplementation(() => {});
@@ -221,9 +225,9 @@ describe("retries and ordering", () => {
   });
 
   test.each([
-    ["Clerk's API fails", () => state.subscriptions.delete(USER)],
-    ["the database write fails", () => (state.failWrite = true)],
-  ])("%s → 500 so Clerk retries, and the log has only type, id and user", async (_name, breakIt) => {
+    ["Clerk's API fails", () => state.subscriptions.delete(USER), "not found"],
+    ["the database write fails", () => (state.failWrite = true), "Could not save the plan: down"],
+  ])("%s → 500 so Clerk retries; the log has type, id, user and the cause", async (_name, breakIt, reason) => {
     state.accounts.set(USER, "free");
     state.subscriptions.set(USER, [pro("active")]);
     breakIt();
@@ -231,7 +235,34 @@ describe("retries and ordering", () => {
     expect(res.status).toBe(500);
     expect(state.accounts.get(USER)).toBe("free");
     expect(console.error).toHaveBeenCalledWith(
-      `clerk webhook: subscriptionItem.active msg_fail user ${USER} failed; Clerk will retry`,
+      `clerk webhook: subscriptionItem.active msg_fail user ${USER} failed; Clerk will retry: ${reason}`,
+    );
+  });
+
+  test("a failing Clerk call logs the cause's message and nothing from the payload", async () => {
+    state.subscriptions.set(USER, [pro("active")]);
+    state.clerkError = new Error("Clerk API unavailable");
+    const payload = itemEvent("subscriptionItem.active", "pro");
+    expect((await POST(signed(payload, { id: "msg_cause" }))).status).toBe(500);
+
+    const logged = [console.error, console.warn, console.info]
+      .flatMap((fn) => vi.mocked(fn).mock.calls.flat())
+      .map(String)
+      .join("\n");
+    expect(logged).toContain("Clerk API unavailable");
+    // Nothing from the payload except the type and the payer's user ID.
+    for (const value of [payload.data.payer.email, payload.data.payer.id, payload.data.id, payload.data.plan.id, payload.instance_id]) {
+      expect(logged).not.toContain(value);
+    }
+    expect(logged).not.toContain(JSON.stringify(payload.data));
+  });
+
+  test("a cause that isn't an Error is logged as text", async () => {
+    state.subscriptions.set(USER, [pro("active")]);
+    state.clerkError = "rate limited";
+    expect((await POST(signed(itemEvent("subscriptionItem.active", "pro"), { id: "msg_text" }))).status).toBe(500);
+    expect(console.error).toHaveBeenCalledWith(
+      `clerk webhook: subscriptionItem.active msg_text user ${USER} failed; Clerk will retry: rate limited`,
     );
   });
 });
