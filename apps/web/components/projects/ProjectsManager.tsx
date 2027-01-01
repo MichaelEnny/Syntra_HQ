@@ -8,7 +8,7 @@ import { EmptyState } from "../ui/EmptyState";
 import { Input } from "../ui/Input";
 import * as api from "./api";
 import { currentUsage } from "../../lib/usage/usage";
-import { conversationsPath, formatCreated, installPath, knowledgePath, projectLimitMessage } from "./format";
+import { conversationsPath, customizePath, formatCreated, installPath, knowledgePath, projectLimitMessage } from "./format";
 import { UsageMeter } from "./UsageMeter";
 
 /** Trimmed and within the limit, or the reason it isn't. */
@@ -160,6 +160,9 @@ function ProjectRow({
               </Button>
               <Button variant="secondary" href={installPath(project.id)}>
                 Install
+              </Button>
+              <Button variant="secondary" href={customizePath(project.id)}>
+                Customize
               </Button>
               <Button variant="ghost" onClick={() => show("rename")} aria-label={`Rename ${project.name}`}>
                 Rename

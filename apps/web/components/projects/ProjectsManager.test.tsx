@@ -67,14 +67,20 @@ afterEach(() => {
 });
 
 describe("ProjectsManager", () => {
-  test("each project: this month's usage against the plan, and links to Conversations, Knowledge and Install", () => {
+  test("each project: this month's usage against the plan, and links to Conversations, Knowledge, Install and Customize", () => {
     render("free", [project({ messagesUsed: 37 })]);
     expect(container.textContent).toContain("37 / 100 messages this month");
     expect(container.textContent).not.toContain("quota message");
     const id = "00000000-0000-4000-8000-000000000001";
     expect(byText("a", "Conversations")!.getAttribute("href")).toBe(`/dashboard/projects/${id}/conversations`);
     expect(byText("a", "Knowledge")!.getAttribute("href")).toBe(`/dashboard/projects/${id}/knowledge`);
-    expect([...container.querySelectorAll("li a")].map((a) => a.textContent)).toEqual(["Conversations", "Knowledge", "Install"]);
+    expect(byText("a", "Customize")!.getAttribute("href")).toBe(`/dashboard/projects/${id}/customize`);
+    expect([...container.querySelectorAll("li a")].map((a) => a.textContent)).toEqual([
+      "Conversations",
+      "Knowledge",
+      "Install",
+      "Customize",
+    ]);
   });
 
   test("usage uses the Pro limit for a Pro owner", () => {
