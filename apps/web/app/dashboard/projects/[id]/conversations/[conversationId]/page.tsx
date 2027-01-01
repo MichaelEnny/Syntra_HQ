@@ -43,7 +43,7 @@ export default async function ConversationPage({ params }: Props) {
           </p>
         </div>
         <div className="flex gap-2">
-          <Button variant="ghost" href={conversationsPath(project.id)}>
+          <Button variant="secondary" href={conversationsPath(project.id)}>
             All conversations
           </Button>
           <RefreshButton />

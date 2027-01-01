@@ -18,7 +18,7 @@ export function NavLinks({ onNavigate, className }: { onNavigate?: () => void; c
               onClick={onNavigate}
               aria-current={active ? "page" : undefined}
               className={cn(
-                "flex min-h-10 items-center rounded-control px-3 text-sm font-medium transition",
+                "flex min-h-11 items-center rounded-control px-3 text-sm font-medium transition",
                 active ? "bg-fg text-bg" : "text-muted hover:bg-hover hover:text-fg",
               )}
             >

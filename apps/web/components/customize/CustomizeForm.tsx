@@ -85,7 +85,7 @@ function Choices<T extends string>({
           <label
             key={option}
             className={cn(
-              "flex min-h-10 min-w-0 cursor-pointer items-center gap-2 rounded-control border px-3 py-2 text-sm",
+              "flex min-h-11 min-w-0 cursor-pointer items-center gap-2 rounded-control border px-3 py-2 text-sm",
               option === value ? "border-fg" : "border-field",
             )}
           >
@@ -175,7 +175,7 @@ export function CustomizeForm({
                     aria-label="Pick the button color"
                     value={isHexColor(values.buttonColor) ? values.buttonColor : stored.buttonColor}
                     onChange={(e) => set("buttonColor", e.target.value)}
-                    className="h-10 w-12 shrink-0 cursor-pointer rounded-control border border-field bg-glass p-1"
+                    className="h-11 w-12 shrink-0 cursor-pointer rounded-control border border-field bg-glass p-1"
                   />
                   <input
                     id={colorId}
@@ -187,7 +187,7 @@ export function CustomizeForm({
                     onChange={(e) => set("buttonColor", e.target.value.trim())}
                     aria-invalid={!isHexColor(values.buttonColor) || undefined}
                     className={cn(
-                      "min-h-10 w-full min-w-0 rounded-control border bg-glass px-3 py-2 font-mono text-base text-fg",
+                      "min-h-11 w-full min-w-0 rounded-control border bg-glass px-3 py-2 font-mono text-base text-fg",
                       isHexColor(values.buttonColor) ? "border-field" : "border-danger",
                     )}
                   />
@@ -232,7 +232,7 @@ export function CustomizeForm({
                 />
               </Field>
 
-              <label className="flex min-h-10 cursor-pointer items-center gap-3 text-sm">
+              <label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm">
                 <input
                   type="checkbox"
                   checked={locked ? true : values.showBadge}

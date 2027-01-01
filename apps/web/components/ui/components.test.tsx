@@ -84,3 +84,25 @@ describe("Card, Badge and states", () => {
     expect(html).toContain("Try again");
   });
 });
+
+describe("heading level of the states", () => {
+  test("EmptyState and ErrorState use h2 by default", () => {
+    expect(render(<EmptyState title="No projects" />)).toContain("<h2");
+    expect(render(<ErrorState title="Broken" />)).toContain("<h2");
+  });
+
+  test("headingLevel 1 makes the title the page's h1 (not-found and error pages)", () => {
+    const empty = render(<EmptyState headingLevel={1} title="Project not found" />);
+    const error = render(<ErrorState headingLevel={1} title="We couldn’t load it" />);
+    expect(empty).toContain("<h1");
+    expect(empty).not.toContain("<h2");
+    expect(error).toContain("<h1");
+  });
+});
+
+describe("tap targets", () => {
+  test("Button and Input are at least 44 px tall", () => {
+    expect(render(<Button>Go</Button>)).toContain("min-h-11");
+    expect(render(<Input label="Name" />)).toContain("min-h-11");
+  });
+});

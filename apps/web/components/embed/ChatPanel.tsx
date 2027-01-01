@@ -95,13 +95,13 @@ export function ChatPanel({ config, publicKey }: { config: WidgetConfig; publicK
       ref={panelRef}
       className={cn("flex h-dvh flex-col overflow-hidden bg-bg text-fg", PANEL_FRAME_CLASSES)}
     >
-      <header className="flex items-center justify-between gap-3 border-b border-line px-4 py-3">
+      <header className="flex items-center justify-between gap-3 border-b border-line px-4 py-2">
         <h1 className="truncate font-semibold">{config.headerText}</h1>
         <button
           type="button"
           onClick={() => link.send({ type: "close" })}
           aria-label="Close chat"
-          className="flex size-9 shrink-0 items-center justify-center rounded-control text-muted hover:bg-hover hover:text-fg"
+          className="flex size-11 shrink-0 items-center justify-center rounded-control text-muted hover:bg-hover hover:text-fg"
         >
           <svg aria-hidden="true" viewBox="0 0 16 16" className="size-4" fill="none" stroke="currentColor" strokeWidth="1.75">
             <path d="M4 4l8 8M12 4l-8 8" strokeLinecap="round" />
@@ -144,12 +144,12 @@ export function ChatPanel({ config, publicKey }: { config: WidgetConfig; publicK
           maxLength={MAX_MESSAGE_CHARS}
           rows={1}
           placeholder="Type your question…"
-          className="max-h-32 min-h-10 min-w-0 flex-1 resize-none rounded-control border border-field bg-glass px-3 py-2 text-base text-fg placeholder:text-muted"
+          className="max-h-32 min-h-11 min-w-0 flex-1 resize-none rounded-control border border-field bg-glass px-3 py-2 text-base text-fg placeholder:text-muted"
         />
         <button
           type="submit"
           disabled={!draft.trim() || typing}
-          className="min-h-10 shrink-0 rounded-control bg-fg px-4 text-sm font-medium text-bg hover:opacity-85 disabled:pointer-events-none disabled:opacity-50"
+          className="min-h-11 shrink-0 rounded-control bg-fg px-4 text-sm font-medium text-bg hover:opacity-85 disabled:pointer-events-none disabled:opacity-50"
         >
           Send
         </button>

@@ -8,14 +8,14 @@ export function Footer() {
         <p>
           <span className="font-semibold text-fg">{APP_NAME}</span> · AI support chat for any website
         </p>
-        <nav aria-label="Footer" className="flex flex-wrap gap-4">
-          <Link href="#pricing" className="hover:text-fg">
+        <nav aria-label="Footer" className="flex flex-wrap gap-x-4">
+          <Link href="#pricing" className="inline-flex min-h-11 items-center hover:text-fg">
             Pricing
           </Link>
-          <Link href="/sign-in" className="hover:text-fg">
+          <Link href="/sign-in" className="inline-flex min-h-11 items-center hover:text-fg">
             Sign in
           </Link>
-          <Link href="/sign-up" className="hover:text-fg">
+          <Link href="/sign-up" className="inline-flex min-h-11 items-center hover:text-fg">
             Start free
           </Link>
         </nav>

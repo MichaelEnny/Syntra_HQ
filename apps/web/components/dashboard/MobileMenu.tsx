@@ -32,7 +32,7 @@ export function MobileMenu() {
         aria-expanded={open}
         aria-controls={panelId}
         onClick={() => setOpen((o) => !o)}
-        className="flex size-10 items-center justify-center rounded-control text-fg hover:bg-hover"
+        className="flex size-11 items-center justify-center rounded-control text-fg hover:bg-hover"
       >
         <span className="sr-only">{open ? "Close menu" : "Open menu"}</span>
         <svg aria-hidden="true" viewBox="0 0 20 20" className="size-5" fill="none" stroke="currentColor" strokeWidth="1.75">
