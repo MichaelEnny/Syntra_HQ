@@ -9,19 +9,21 @@ const example = {
     "Yes. Copy one script tag from the Install page into your site’s HTML and a chat button appears. It answers from the product info you add as text or PDF.",
 };
 
-/** A static picture of the chat. The real widget replaces it in Phase 6. */
-export function Demo() {
+export const LIVE_INTRO = `This page runs the real ${APP_NAME} widget. Open the chat button in the corner and ask it anything about ${APP_NAME}.`;
+export const STATIC_INTRO = "This is a static example of a conversation. It is a picture, not a working chat.";
+
+/**
+ * An example conversation. With `live` (the landing widget is on the page), it points
+ * visitors at the real widget in the corner; without it, it says it's only a picture.
+ */
+export function Demo({ live = false }: { live?: boolean }) {
   return (
-    <Section
-      id="demo"
-      title="See it in action"
-      intro="This is a static example of a conversation. It is a picture, not a working chat."
-    >
+    <Section id="demo" title={live ? "Try it now" : "See it in action"} intro={live ? LIVE_INTRO : STATIC_INTRO}>
       <figure aria-label="Example conversation" className="landing-reveal mx-auto w-full max-w-md">
         <Card className="flex flex-col gap-4 p-0!">
           <div className="flex items-center justify-between gap-3 border-b border-line px-5 py-4">
             <span className="font-semibold">Chat with us</span>
-            <Badge>Example</Badge>
+            <Badge>{live ? "Try asking" : "Example"}</Badge>
           </div>
           <div className="flex flex-col gap-3 px-5">
             <p className="ml-auto max-w-[85%] rounded-card rounded-br-sm bg-fg px-4 py-2.5 text-sm text-bg">
@@ -38,7 +40,7 @@ export function Demo() {
           </p>
         </Card>
         <figcaption className="mt-3 text-center text-sm text-muted">
-          Example only. The live chat will run on this page.
+          {live ? "Ask this or your own question in the chat in the corner." : "Example only."}
         </figcaption>
       </figure>
     </Section>
