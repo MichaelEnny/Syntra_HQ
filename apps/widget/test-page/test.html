@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Widget test page</title>
+    <style>
+      body { font: 16px/1.5 system-ui, sans-serif; max-width: 42rem; margin: 3rem auto; padding: 0 1rem; color: #222; }
+      label { display: block; font-weight: 600; margin: 1rem 0 .25rem; }
+      textarea, input { box-sizing: border-box; width: 100%; font: 14px/1.4 ui-monospace, monospace; padding: .5rem; border: 1px solid #bbb; border-radius: 6px; }
+      button { margin-top: 1rem; min-height: 44px; padding: 0 1.25rem; font: inherit; border: 0; border-radius: 6px; background: #222; color: #fff; cursor: pointer; }
+      .note { padding: .75rem 1rem; border-radius: 6px; margin: 1rem 0; }
+      .warn { background: #fff4d6; border: 1px solid #e6c15a; }
+      .ok { background: #e7f6ea; border: 1px solid #7cc38a; }
+      [hidden] { display: none; }
+    </style>
+  </head>
+  <body>
+    <h1>A plain customer website</h1>
+    <p>This page stands in for a customer's site. Paste the tag from your project's Install page, then press <strong>Load the widget</strong>.</p>
+
+    <p id="file-warning" class="note warn" hidden>
+      You opened this file directly, so the chat panel can't open here. Open it through the small
+      local server instead (step 6 of the guide), at <strong>http://localhost:8000/test.html</strong>.
+    </p>
+
+    <form id="form">
+      <label for="tag">Tag from the Install page</label>
+      <textarea id="tag" rows="3" placeholder='&lt;script src="https://…/widget.js" data-key="pk_…"&gt;&lt;/script&gt;' required></textarea>
+
+      <div id="origin-row" hidden>
+        <p class="note warn">This tag points at <strong>localhost:3000</strong>, which only works when the app runs on your computer. Type the address of the site where you signed in instead (the address bar on your Dashboard, up to <code>.vercel.app</code>).</p>
+        <label for="origin">App address</label>
+        <input id="origin" type="url" placeholder="https://syntra-hq-git-….vercel.app" />
+      </div>
+
+      <button type="submit">Load the widget</button>
+    </form>
+
+    <p id="status" class="note" hidden></p>
+
+    <script>
+      // Reads only src and data-key from the pasted tag. DOMParser never runs scripts.
+      const $ = (id) => document.getElementById(id);
+      if (location.protocol === "file:") $("file-warning").hidden = false;
+
+      function parseTag(text) {
+        const el = new DOMParser().parseFromString(text, "text/html").querySelector("script[src]");
+        if (!el) return null;
+        let src;
+        try { src = new URL(el.getAttribute("src")); } catch { return null; }
+        const key = el.getAttribute("data-key") || "";
+        if (!/^https?:$/.test(src.protocol) || !src.pathname.endsWith("/widget.js") || !/^pk_[A-Za-z0-9_-]+$/.test(key)) return null;
+        return { src, key };
+      }
+
+      function show(text, kind) {
+        const s = $("status");
+        s.textContent = text;
+        s.className = "note " + kind;
+        s.hidden = false;
+      }
+
+      function check() {
+        const parsed = parseTag($("tag").value);
+        $("origin-row").hidden = !(parsed && parsed.src.hostname === "localhost");
+      }
+      $("tag").addEventListener("input", check);
+
+      $("form").addEventListener("submit", (event) => {
+        event.preventDefault();
+        if (document.querySelector("script[data-test-widget]")) { location.reload(); return; }
+        const parsed = parseTag($("tag").value);
+        if (!parsed) { show("That doesn't look like the Install page's tag. Copy it again with the Copy button.", "warn"); return; }
+        let origin = parsed.src.origin;
+        if (parsed.src.hostname === "localhost") {
+          try { origin = new URL($("origin").value).origin; } catch { show("Type the app address first.", "warn"); return; }
+        }
+        localStorage.setItem("widget-test", JSON.stringify({ tag: $("tag").value, origin: $("origin").value }));
+        const script = document.createElement("script");
+        script.src = origin + "/widget.js";
+        script.dataset.key = parsed.key;
+        script.dataset.testWidget = "";
+        script.async = true;
+        script.onload = () => show("Loaded. The chat button is in a corner of this page.", "ok");
+        script.onerror = () => show("The widget couldn't load from " + origin + ". Check the app address.", "warn");
+        document.body.appendChild(script);
+      });
+
+      const saved = JSON.parse(localStorage.getItem("widget-test") || "null");
+      if (saved) { $("tag").value = saved.tag; $("origin").value = saved.origin; check(); }
+    </script>
+  </body>
+</html>
