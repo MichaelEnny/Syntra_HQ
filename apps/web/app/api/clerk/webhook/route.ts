@@ -43,8 +43,10 @@ export async function POST(request: NextRequest): Promise<Response> {
     await savePlan(createServiceClient(), userId, plan);
     console.info(`${LOG}: ${event.type} ${eventId} user ${userId} → ${plan}`);
     return Response.json({ plan });
-  } catch {
-    console.error(`${LOG}: ${event.type} ${eventId} user ${userId} failed; Clerk will retry`);
+  } catch (cause) {
+    // The cause comes from Clerk's API or the database, never from the event payload.
+    const reason = cause instanceof Error ? cause.message : String(cause);
+    console.error(`${LOG}: ${event.type} ${eventId} user ${userId} failed; Clerk will retry: ${reason}`);
     return errorResponse("internal_error", "Could not update the plan. Try again.");
   }
 }
