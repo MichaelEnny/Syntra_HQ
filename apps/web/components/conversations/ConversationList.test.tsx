@@ -70,9 +70,17 @@ async function click(label: string) {
 describe("ConversationList", () => {
   test("empty: the empty state, no Load more", () => {
     render({ conversations: [], nextCursor: null });
-    expect(container.textContent).toContain("No conversations yet. Install the widget to start.");
+    expect(container.textContent).toContain(
+      "When a visitor chats with your widget, the conversation shows up here. Install the widget on your site to get the first one.",
+    );
     expect(button("Load more")).toBeUndefined();
     expect(button("Refresh")).toBeDefined();
+  });
+
+  test("empty: links to Install, the next step", () => {
+    render({ conversations: [], nextCursor: null });
+    const link = [...container.querySelectorAll("a")].find((a) => a.textContent === "Install the widget");
+    expect(link?.getAttribute("href")).toMatch(/\/dashboard\/projects\/[^/]+\/install$/);
   });
 
   test("each row: preview, count, time, and a link to its thread", () => {

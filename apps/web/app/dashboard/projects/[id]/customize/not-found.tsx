@@ -7,6 +7,7 @@ export default function CustomizeNotFound() {
   return (
     <div className="flex min-h-[50vh] items-center justify-center px-4">
       <EmptyState
+        headingLevel={1}
         title="Project not found"
         description="It may have been deleted, or it belongs to another account."
         action={<Button href={DASHBOARD_PATH}>Back to projects</Button>}

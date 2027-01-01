@@ -8,6 +8,7 @@ export default function DashboardError({ reset }: { error: Error; reset: () => v
   return (
     <div className="flex min-h-[50vh] items-center justify-center px-4">
       <ErrorState
+        headingLevel={1}
         title="We couldn’t load your dashboard"
         description="Try again in a moment."
         action={<Button onClick={reset}>Try again</Button>}

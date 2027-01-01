@@ -15,7 +15,7 @@ export function DashboardShell({ theme, children }: { theme: ThemePreference; ch
       <header className="sticky top-0 z-10 border-b border-line bg-glass backdrop-blur-glass">
         <div className="relative mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
           <div className="flex items-center gap-6">
-            <Link href="/dashboard" className="text-lg font-semibold tracking-tight">
+            <Link href="/dashboard" className="inline-flex min-h-11 items-center text-lg font-semibold tracking-tight">
               {APP_NAME}
             </Link>
             <nav aria-label="Main" className="hidden md:block">

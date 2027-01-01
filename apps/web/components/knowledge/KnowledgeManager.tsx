@@ -160,6 +160,8 @@ function UploadForm({ projectId, plan, onAdded }: { projectId: string; plan: Pla
         accept={ACCEPT}
         onChange={picked}
         className="sr-only"
+        // The button below opens it, so keyboard focus skips this invisible input.
+        tabIndex={-1}
         aria-label="Choose a file to upload"
         disabled={step !== null}
       />

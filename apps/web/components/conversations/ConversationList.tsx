@@ -6,10 +6,15 @@ import { useState } from "react";
 import { Button } from "../ui/Button";
 import { Card } from "../ui/Card";
 import { EmptyState } from "../ui/EmptyState";
+import { installPath } from "../projects/format";
 import { conversationsApiPath, messageCountLabel, threadPath } from "./format";
 import { LocalTime } from "./LocalTime";
 
 type Busy = "refresh" | "more" | null;
+
+/** The next step of the core flow (§2): chats appear once the widget is on a site. */
+export const EMPTY_CONVERSATIONS_TEXT =
+  "When a visitor chats with your widget, the conversation shows up here. Install the widget on your site to get the first one.";
 
 async function fetchPage(projectId: string, cursor?: string): Promise<ListConversationsResponse> {
   const res = await fetch(conversationsApiPath(projectId, cursor), { cache: "no-store" });
@@ -60,7 +65,11 @@ export function ConversationList({ projectId, initial }: { projectId: string; in
       )}
 
       {conversations.length === 0 ? (
-        <EmptyState title="No conversations yet" description="No conversations yet. Install the widget to start." />
+        <EmptyState
+          title="No conversations yet"
+          description={EMPTY_CONVERSATIONS_TEXT}
+          action={<Button href={installPath(projectId)}>Install the widget</Button>}
+        />
       ) : (
         // p-0! beats the Card's p-6: cn only joins classes, so the later CSS rule would win.
         <Card className="p-0!">

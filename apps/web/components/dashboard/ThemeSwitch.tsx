@@ -49,7 +49,7 @@ export function ThemeSwitch({ compact = false, className }: { compact?: boolean;
             key={option}
             title={compact ? LABELS[option] : undefined}
             className={cn(
-              "relative flex min-h-9 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-[calc(var(--radius-control)-2px)] px-2.5 text-sm font-medium transition",
+              "relative flex min-h-11 min-w-11 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-[calc(var(--radius-control)-2px)] px-2.5 text-sm font-medium transition",
               "has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-fg",
               checked ? "bg-fg text-bg" : "text-muted hover:bg-hover hover:text-fg",
             )}
